@@ -18,30 +18,36 @@ import 'core/audio_manager.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 0. Initialize Firebase & Crashlytics safely
-  try {
-    await Firebase.initializeApp();
-    FlutterError.onError = (FlutterErrorDetails details) {
-      FlutterError.presentError(details);
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-    };
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      return true;
-    };
-  } catch (e) {
-    debugPrint('Firebase/Crashlytics init error: $e');
+  // Debug APKs can run without a Firebase project.
+  const firebaseConfigured = bool.fromEnvironment(
+    'FIREBASE_CONFIGURED',
+    defaultValue: !kDebugMode,
+  );
+  if (firebaseConfigured) {
+    try {
+      await Firebase.initializeApp();
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.presentError(details);
+        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
+      };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+        return true;
+      };
+    } catch (e) {
+      debugPrint('Firebase/Crashlytics init error: $e');
 
-    // Fallback handlers if Firebase is not yet configured or fails
-    FlutterError.onError = (FlutterErrorDetails details) {
-      FlutterError.presentError(details);
-      debugPrint('Flutter framework error: ${details.exception}');
-    };
+      // Fallback handlers if Firebase is not yet configured or fails
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.presentError(details);
+        debugPrint('Flutter framework error: ${details.exception}');
+      };
 
-    PlatformDispatcher.instance.onError = (error, stack) {
-      debugPrint('Async platform error: $error');
-      return true;
-    };
+      PlatformDispatcher.instance.onError = (error, stack) {
+        debugPrint('Async platform error: $error');
+        return true;
+      };
+    }
   }
 
   // 1. Initialize AudioManager safely

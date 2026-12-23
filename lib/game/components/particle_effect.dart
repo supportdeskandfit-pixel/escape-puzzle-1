@@ -2,8 +2,8 @@ import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flame/particles.dart';
 import 'package:flutter/material.dart';
-import '../../../core/app_colors.dart';
-import '../../../data/models/arrow.dart';
+import '../../core/app_colors.dart';
+import '../../data/models/arrow.dart';
 
 /// Particle burst effect when an arrow exits the grid.
 class ExitParticleEffect extends ParticleSystemComponent {

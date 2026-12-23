@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/constants.dart';
-import '../../data/models/level.dart';
+import '../core/constants.dart';
+import '../data/models/level.dart';
 import 'components/grid_component.dart';
 import 'game_state.dart';
 
