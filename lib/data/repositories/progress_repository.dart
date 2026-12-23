@@ -156,7 +156,7 @@ class ProgressRepository extends ChangeNotifier {
     }
   }
 
-  // ── Lives — restored only via rewarded ad or level restart ─────────────────
+  // Lives are restored by continuing or restarting.
 
   /// Called by GameState when player makes a wrong move.
   /// NOTE: Lives are NOT decremented from here — GameState manages lives
@@ -220,7 +220,6 @@ class ProgressRepository extends ChangeNotifier {
   }
 
   Future<void> protectStreak() async {
-    // Called after watching a rewarded ad on streak break
     _lastPlayedDate = DateTime.now();
     await _save();
     notifyListeners();

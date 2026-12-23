@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/app_colors.dart';
-import '../../ads/ad_manager.dart';
 import '../../core/audio_manager.dart';
 
 /// Full-screen game over overlay (alternative to dialog — used as a route).
@@ -17,7 +15,6 @@ class GameOverScreen extends StatelessWidget {
     final args =
         ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
     final levelNumber = args?['level'] as int? ?? 1;
-    final adManager = context.read<AdManager>();
 
     return Scaffold(
       body: Container(
@@ -82,49 +79,6 @@ class GameOverScreen extends StatelessWidget {
 
                 const SizedBox(height: 48),
 
-                _ActionButton(
-                  icon: LucideIcons.clapperboard,
-                  label: 'Get 1 More Life & Continue',
-                  subtitle: 'Watch an ad to get 1 more life',
-                  gradient: AppColors.successGradient,
-                  onTap: () {
-                    bool rewarded = false;
-                    adManager.showRewardedWithLoader(
-                      context,
-                      onRewarded: () {
-                        rewarded = true;
-                        if (!context.mounted) return;
-                        Navigator.pushReplacementNamed(context, '/game',
-                            arguments: {'level': levelNumber, 'revived': true});
-                      },
-                      onDismissed: () {
-                        if (!rewarded && context.mounted) {
-                          ScaffoldMessenger.of(context).clearSnackBars();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Ad not completed. Try watching again or restart level.',
-                                style: GoogleFonts.nunito(
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              backgroundColor: AppColors.warning,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  },
-                ).animate(delay: 500.ms).fadeIn().slideY(begin: 0.3),
-
-                const SizedBox(height: 14),
-
                 // Restart level (full lives)
                 _ActionButton(
                   icon: LucideIcons.rotateCcw,
@@ -136,7 +90,7 @@ class GameOverScreen extends StatelessWidget {
                     Navigator.pushReplacementNamed(context, '/game',
                         arguments: {'level': levelNumber});
                   },
-                ).animate(delay: 600.ms).fadeIn().slideY(begin: 0.3),
+                ).animate(delay: 500.ms).fadeIn().slideY(begin: 0.3),
 
                 const SizedBox(height: 14),
 
