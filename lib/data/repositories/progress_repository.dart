@@ -98,7 +98,7 @@ class ProgressRepository extends ChangeNotifier {
       final themeStr = _prefs!.getString('themeMode') ?? 'dark';
       _themeMode = ThemeMode.values.firstWhere(
         (e) => e.name == themeStr,
-        orElse: () => ThemeMode.system,
+        orElse: () => ThemeMode.dark,
       );
 
       // Synchronize to AudioManager

@@ -79,7 +79,14 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
   // Group colors for colorLock / colorKey pairs are retrieved dynamically from AppColors.getGroupColor
 
 
+  final int? groupRank;
+  late final Color _neonColor = arrowModel.colorGroup == null
+      ? AppColors.arrowColor(gameState.level.levelNumber, arrowModel.id)
+      : AppColors.getGroupColor(arrowModel.colorGroup!,
+          level: gameState.level.levelNumber, rank: groupRank);
+
   ArrowComponent({
+    this.groupRank,
     required this.arrowModel,
     required this.cellSize,
     required this.gameState,
@@ -577,14 +584,14 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
         tailPx,
         sw * 0.70,
         Paint()
-          ..color = Colors.white
+          ..color = AppColors.isDark ? mainColor : Colors.white
           ..style = PaintingStyle.fill,
       );
       canvas.drawCircle(
         tailPx,
         sw * 0.45,
         Paint()
-          ..color = mainColor
+          ..color = AppColors.isDark ? AppColors.gridBg : mainColor
           ..style = PaintingStyle.fill,
       );
     }
@@ -725,8 +732,9 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
 
   Color _color() {
     if (arrowModel.state == ArrowState.blocked || _isBlockedAnimating) {
-      return const Color(0xFFE11D48); // Vibrant red error color on block
+      return AppColors.isDark ? Colors.white : const Color(0xFFE11D48);
     }
+    if (AppColors.isDark) return _neonColor;
     if (arrowModel.colorGroup != null) {
       return AppColors.getGroupColor(arrowModel.colorGroup!);
     }
@@ -772,7 +780,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     if (type == OrphanDotType.neutral)
       return; // Neutral empty dots can be left empty
 
-    const Color baseColor = Color(0xFFF59E0B); // Gold/orange redirect plate
+    final baseColor = AppColors.accentGold; // Gold/orange redirect plate
 
     // Solid dot body (plate) - enlarged to be highly visible
     canvas.drawCircle(
@@ -820,7 +828,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
       canvas.rotate(angle);
 
       final linePaint = Paint()
-        ..color = Colors.white
+        ..color = AppColors.onGold
         ..style = PaintingStyle.stroke
         ..strokeWidth = cs * 0.075 // Thick lines
         ..strokeCap = StrokeCap.round;
@@ -839,7 +847,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
       canvas.drawPath(
         arrowheadPath,
         Paint()
-          ..color = Colors.white
+          ..color = AppColors.isDark ? mainColor : AppColors.onGold
           ..style = PaintingStyle.fill,
       );
 
@@ -850,7 +858,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
         center,
         cs * 0.075,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.85)
+          ..color = AppColors.onGold.withValues(alpha: 0.85)
           ..style = PaintingStyle.fill,
       );
     }

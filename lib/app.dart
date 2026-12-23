@@ -26,7 +26,9 @@ class ArrowPuzzleApp extends StatelessWidget {
     AppColors.updateTheme(isDark);
 
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
+      statusBarColor: isDark ? Colors.black : Colors.transparent,
+      systemNavigationBarColor: isDark ? Colors.black : Colors.transparent,
+      systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
     ));
@@ -49,13 +51,31 @@ class ArrowPuzzleApp extends StatelessWidget {
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF8B79ED),
+          seedColor: AppColors.electric,
           brightness: Brightness.dark,
+        ).copyWith(
+          primary: AppColors.electric,
+          secondary: AppColors.electric,
+          onPrimary: Colors.white,
+          onSecondary: Colors.white,
+          surface: AppColors.card,
+          surfaceTint: Colors.transparent,
+          surfaceBright: AppColors.card,
+          surfaceDim: AppColors.card,
+          surfaceContainerLowest: AppColors.card,
+          surfaceContainerLow: AppColors.card,
+          surfaceContainer: AppColors.card,
+          surfaceContainerHigh: AppColors.card,
+          surfaceContainerHighest: AppColors.card,
+          onSurface: const Color(0xFFF5F5F5),
+          onSurfaceVariant: const Color(0xFFB3B3B3),
+          outline: AppColors.divider,
+          outlineVariant: AppColors.divider,
         ),
         textTheme: GoogleFonts.nunitoTextTheme(
           ThemeData.dark().textTheme,
         ),
-        scaffoldBackgroundColor: const Color(0xFF0E0E12),
+        scaffoldBackgroundColor: AppColors.black,
       ),
       initialRoute: '/splash',
       routes: {

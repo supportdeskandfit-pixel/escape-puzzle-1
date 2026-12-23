@@ -53,18 +53,21 @@ class MazeBackgroundPainter extends CustomPainter {
     this.progress = 1.0,
   });
 
-  @override
-  void paint(Canvas canvas, Size size) {
+  static final _layout = <(Size, bool), (List<_GeneratedPath>, Set<String>)>{};
+  static const spacing = 38.0;
+  String cellKey(int r, int c) => '$r,$c';
+
+  (List<_GeneratedPath>, Set<String>) _generate(Size size) {
     final rng = Random(1337); // Seeded random for deterministic layout
 
     // Grid dots spacing
-    final double spacing = 38.0;
+
     final int rows = (size.height / spacing).ceil();
     final int cols = (size.width / spacing).ceil();
 
     // Keep track of occupied cells to prevent paths from ever overlapping
     final Set<String> occupiedCells = {};
-    String cellKey(int r, int c) => '$r,$c';
+
 
     // A clean density of 15 non-overlapping paths
     final int numArrows = 15;
@@ -79,7 +82,8 @@ class MazeBackgroundPainter extends CustomPainter {
     final List<_GeneratedPath> generatedPaths = [];
 
     for (int i = 0; i < numArrows; i++) {
-      final color = colors[rng.nextInt(colors.length)];
+      final lightColor = colors[rng.nextInt(colors.length)];
+      final color = AppColors.isDark ? AppColors.arrowColor(0, 'splash-$i') : lightColor;
       final strokeWidth = 3.5 + rng.nextDouble() * 2.0;
 
       // Find an unoccupied starting cell for this path
@@ -163,6 +167,17 @@ class MazeBackgroundPainter extends CustomPainter {
       }
     }
 
+    return (generatedPaths, occupiedCells);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rows = (size.height / spacing).ceil();
+    final cols = (size.width / spacing).ceil();
+    if (rows < 2 || cols < 1) return;
+    if (_layout.length >= 4) _layout.clear();
+    final (generatedPaths, occupiedCells) =
+        _layout.putIfAbsent((size, AppColors.isDark), () => _generate(size));
     // 1. Draw grid dots, but SKIP cells occupied by any arrow line
     // This completely hides the dots below the arrows, removing the dotted arrow effect!
     final dotPaint = Paint()..color = baseColor.withValues(alpha: 0.12);

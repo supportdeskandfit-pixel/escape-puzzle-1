@@ -57,8 +57,8 @@ class _LivesBarState extends State<LivesBar> with SingleTickerProviderStateMixin
             // Heart body
             isFull
                 ? ShaderMask(
-                    shaderCallback: (bounds) => const LinearGradient(
-                      colors: [Color(0xFFFF4757), Color(0xFFE11D48)],
+                    shaderCallback: (bounds) => LinearGradient(
+                      colors: AppColors.isDark ? [AppColors.heartRed, AppColors.heartRed] : const [Color(0xFFFF4757), Color(0xFFE11D48)],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                     ).createShader(bounds),

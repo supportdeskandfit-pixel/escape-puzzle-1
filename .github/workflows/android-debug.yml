@@ -121,6 +121,7 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test test/binary_codec_test.dart
+      - run: flutter test test/neon_palette_test.dart
       - name: Build release APKs
         run: |
           firebase=false

@@ -29,10 +29,10 @@ class GameOverScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Broken heart
-                const Icon(
+                Icon(
                   LucideIcons.heartOff,
                   size: 80,
-                  color: Color(0xFFE11D48),
+                  color: AppColors.heartRed,
                 )
                     .animate()
                     .shake(duration: 600.ms)
@@ -67,13 +67,13 @@ class GameOverScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
                       3,
-                      (_) => const Padding(
+                      (_) => Padding(
                             padding: EdgeInsets.symmetric(horizontal: 6),
                             child: Opacity(
-                              opacity: 0.22,
+                              opacity: AppColors.isDark ? 1.0 : 0.22,
                               child: Icon(
                                 Icons.favorite,
-                                color: Color(0xFFFF4757), // Solid pinkish red heart
+                                color: AppColors.isDark ? AppColors.heartEmpty : const Color(0xFFFF4757), // Solid pinkish red heart
                                 size: 32,
                               ),
                             ),
@@ -109,7 +109,7 @@ class GameOverScreen extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               ),
-                              backgroundColor: const Color(0xFFDC2626),
+                              backgroundColor: AppColors.warning,
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),

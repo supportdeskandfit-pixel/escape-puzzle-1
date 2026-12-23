@@ -68,9 +68,11 @@ class GridComponent extends PositionComponent {
     removeAll(children.whereType<ArrowComponent>());
     _arrowComponents.clear();
 
+    final ranks = AppColors.groupRanks(gameState.level.arrows.map((a) => a.colorGroup));
     for (final arrow in gameState.arrows) {
       final comp = ArrowComponent(
         arrowModel: arrow,
+        groupRank: ranks[arrow.colorGroup],
         cellSize: cellSize,
         gameState: gameState,
         levelType: _levelType,
@@ -157,7 +159,7 @@ class GridComponent extends PositionComponent {
       Canvas canvas, Offset center, OrphanDotType type, double cs) {
     if (type == OrphanDotType.neutral) return; // Neutral empty dots can be left empty
 
-    const Color baseColor = Color(0xFFF59E0B); // Gold/orange redirect plate
+    final baseColor = AppColors.accentGold; // Gold/orange redirect plate
 
     // Solid dot body (plate) - enlarged to be highly visible
     canvas.drawCircle(
@@ -205,7 +207,7 @@ class GridComponent extends PositionComponent {
       canvas.rotate(angle);
 
       final linePaint = Paint()
-        ..color = Colors.white
+        ..color = AppColors.onGold
         ..style = PaintingStyle.stroke
         ..strokeWidth = cs * 0.075 // Thick lines
         ..strokeCap = StrokeCap.round;
@@ -224,7 +226,7 @@ class GridComponent extends PositionComponent {
       canvas.drawPath(
         arrowheadPath,
         Paint()
-          ..color = Colors.white
+          ..color = AppColors.onGold
           ..style = PaintingStyle.fill,
       );
 
@@ -235,7 +237,7 @@ class GridComponent extends PositionComponent {
         center,
         cs * 0.075,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.85)
+          ..color = AppColors.onGold.withValues(alpha: 0.85)
           ..style = PaintingStyle.fill,
       );
     }
