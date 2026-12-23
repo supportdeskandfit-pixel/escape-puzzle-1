@@ -33,7 +33,7 @@ class ExitParticleEffect extends ParticleSystemComponent {
           ),
         );
 
-  static final _particleColors = [
+  static List<Color> get _particleColors => AppColors.isDark ? AppColors.neon : [
     AppColors.primary,
     AppColors.accentGold,
     AppColors.accentGreen,

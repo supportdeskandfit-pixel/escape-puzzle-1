@@ -127,7 +127,7 @@ class _LevelCell extends StatelessWidget {
       case LevelType.god:
         return AppColors.accent; // Red
       case LevelType.boss:
-        return const Color(0xFFD946EF); // Purple for Boss level
+        return AppColors.boss; // Purple for Boss level
       case LevelType.tutorial:
         return AppColors.accentGreen; // Green
       case LevelType.normal:
@@ -161,7 +161,7 @@ class _LevelCell extends StatelessWidget {
             if (levelType == LevelType.god)
               Icon(LucideIcons.flame, color: AppColors.accent, size: 12)
             else if (levelType == LevelType.boss)
-              const Icon(LucideIcons.zap, color: Color(0xFFD946EF), size: 12)
+              Icon(LucideIcons.zap, color: AppColors.boss, size: 12)
             else if (levelType == LevelType.tutorial)
               Icon(LucideIcons.bookOpen, color: AppColors.accentGreen, size: 12),
 

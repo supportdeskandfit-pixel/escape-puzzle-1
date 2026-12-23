@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 import 'dart:async';
 import '../core/constants.dart';
 import '../core/app_colors.dart';
 
 /// Central ad orchestrator — manages banner, interstitial, and rewarded ads.
-/// Uses a waterfall fallback strategy: AdMob (Priority 1) -> Unity Ads (Priority 2).
 /// Each ad network can be toggled on/off dynamically in AppConstants.
 class AdManager {
   // ── AdMob state ──────────────────────────────────────────────────────────────
@@ -18,10 +16,6 @@ class AdManager {
   bool _isAdmobRewardedLoaded = false;
   int _levelsSinceLastInterstitial = 0;
 
-  // ── Unity Ads state ───────────────────────────────────────────────────────────
-  bool _isUnityInitialized = false;
-  bool _isUnityInterstitialLoaded = false;
-  bool _isUnityRewardedLoaded = false;
 
   // ── Initialization ────────────────────────────────────────────────────────────
   void initialize() {
@@ -31,22 +25,6 @@ class AdManager {
       _loadAdmobRewarded();
     }
 
-    // 2. Initialize and load Unity Ads if enabled
-    if (AppConstants.enableUnityAds) {
-      UnityAds.init(
-        gameId: AppConstants.unityGameId,
-        testMode: AppConstants.unityTestMode,
-        onComplete: () {
-          _isUnityInitialized = true;
-          _loadUnityInterstitial();
-          _loadUnityRewarded();
-        },
-        onFailed: (error, message) {
-          _isUnityInitialized = false;
-          debugPrint('Unity Ads Initialization failed: $error - $message');
-        },
-      );
-    }
   }
 
   // ── AdMob Loading ─────────────────────────────────────────────────────────────
@@ -93,35 +71,6 @@ class AdManager {
 
 
 
-  // ── Unity Ads Loading ──────────────────────────────────────────────────────────
-  void _loadUnityInterstitial() {
-    if (!AppConstants.enableUnityAds || !_isUnityInitialized) return;
-    UnityAds.load(
-      placementId: AppConstants.unityInterstitialAdId,
-      onComplete: (placementId) {
-        _isUnityInterstitialLoaded = true;
-      },
-      onFailed: (placementId, error, message) {
-        _isUnityInterstitialLoaded = false;
-        Future.delayed(const Duration(seconds: 25), () => _loadUnityInterstitial());
-      },
-    );
-  }
-
-  void _loadUnityRewarded() {
-    if (!AppConstants.enableUnityAds || !_isUnityInitialized) return;
-    UnityAds.load(
-      placementId: AppConstants.unityRewardedAdId,
-      onComplete: (placementId) {
-        _isUnityRewardedLoaded = true;
-      },
-      onFailed: (placementId, error, message) {
-        _isUnityRewardedLoaded = false;
-        Future.delayed(const Duration(seconds: 25), () => _loadUnityRewarded());
-      },
-    );
-  }
-
   // ── Compatibility Getters ─────────────────────────────────────────────────────
   BannerAd? get gameBannerAd => null;
   BannerAd? get homeBannerAd => null;
@@ -153,43 +102,15 @@ class AdManager {
           ad.dispose();
           _isAdmobInterstitialLoaded = false;
           _loadAdmobInterstitial();
-          // Fallback to Unity Ads (Priority 2)
-          _showUnityInterstitial(completer);
+          if (!completer.isCompleted) completer.complete();
         },
       );
       await _admobInterstitial!.show();
     } else {
-      // Fallback to Unity Ads (Priority 2)
-      _showUnityInterstitial(completer);
+      if (!completer.isCompleted) completer.complete();
     }
 
     return completer.future;
-  }
-
-  void _showUnityInterstitial(Completer<void> completer) {
-    if (AppConstants.enableUnityAds && _isUnityInitialized && _isUnityInterstitialLoaded) {
-      _levelsSinceLastInterstitial = 0;
-      UnityAds.showVideoAd(
-        placementId: AppConstants.unityInterstitialAdId,
-        onComplete: (placementId) {
-          _isUnityInterstitialLoaded = false;
-          _loadUnityInterstitial();
-          if (!completer.isCompleted) completer.complete();
-        },
-        onFailed: (placementId, error, message) {
-          _isUnityInterstitialLoaded = false;
-          _loadUnityInterstitial();
-          if (!completer.isCompleted) completer.complete();
-        },
-        onSkipped: (placementId) {
-          _isUnityInterstitialLoaded = false;
-          _loadUnityInterstitial();
-          if (!completer.isCompleted) completer.complete();
-        },
-      );
-    } else {
-      if (!completer.isCompleted) completer.complete();
-    }
   }
 
   // ── On-Demand Loading Helpers for Fallback ────────────────────────────────────
@@ -244,7 +165,7 @@ class AdManager {
 
   // ── Rewarded Logic (Waterfall) ────────────────────────────────────────────────
   bool get isRewardedAvailable {
-    return AppConstants.enableAdMob || AppConstants.enableUnityAds;
+    return AppConstants.enableAdMob;
   }
 
   /// Displays a non-intrusive loading spinner dialog while fetching and preparing the rewarded ad.
@@ -332,7 +253,6 @@ class AdManager {
   /// 2. Fast On-Demand AdMob Rewarded Ad load
   /// 3. Pre-loaded AdMob Interstitial Ad (backup ad for reward)
   /// 4. Fast On-Demand AdMob Interstitial Ad load
-  /// 5. Unity Rewarded / Interstitial Ads (if enabled)
   /// 6. Direct reward fallback if ad network inventory is unavailable
   Future<void> showRewarded({
     required void Function() onRewarded,
@@ -435,7 +355,7 @@ class AdManager {
         onAdFailedToShowFullScreenContent: (ad, error) async {
           ad.dispose();
           _loadAdmobInterstitial();
-          await _showUnityOrDirectFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
+          await _directFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
         },
       );
 
@@ -460,7 +380,7 @@ class AdManager {
           onAdFailedToShowFullScreenContent: (ad, error) async {
             ad.dispose();
             _loadAdmobInterstitial();
-            await _showUnityOrDirectFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
+            await _directFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
           },
         );
 
@@ -469,60 +389,20 @@ class AdManager {
       }
     }
 
-    // Fallback 3: Unity Ads / Direct Reward
-    await _showUnityOrDirectFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
+    // Fallback 3: Direct reward
+    await _directFallback(handleSuccess: handleSuccess, handleFinish: handleFinish, onAdOpened: onAdOpened);
   }
 
-  Future<void> _showUnityOrDirectFallback({
+  Future<void> _directFallback({
     required VoidCallback handleSuccess,
     required VoidCallback handleFinish,
     VoidCallback? onAdOpened,
   }) async {
-    if (AppConstants.enableUnityAds && _isUnityInitialized && _isUnityRewardedLoaded) {
-      onAdOpened?.call();
-      _showUnityRewarded(
-        onRewarded: () {
-          handleSuccess();
-          handleFinish();
-        },
-        onDismissed: handleFinish,
-      );
-      return;
-    }
-
     // Final Fallback: Network/Ad Inventory failed — grant reward so 2x button always works for user!
-    debugPrint('AdMob & Unity ads unavailable. Granting reward fallback.');
+    debugPrint('AdMob ads unavailable. Granting reward fallback.');
     onAdOpened?.call();
     handleSuccess();
     handleFinish();
-  }
-
-  void _showUnityRewarded({
-    required void Function() onRewarded,
-    void Function()? onDismissed,
-  }) {
-    if (AppConstants.enableUnityAds && _isUnityInitialized && _isUnityRewardedLoaded) {
-      UnityAds.showVideoAd(
-        placementId: AppConstants.unityRewardedAdId,
-        onComplete: (placementId) {
-          _isUnityRewardedLoaded = false;
-          _loadUnityRewarded();
-          onRewarded();
-        },
-        onFailed: (placementId, error, message) {
-          _isUnityRewardedLoaded = false;
-          _loadUnityRewarded();
-          onDismissed?.call();
-        },
-        onSkipped: (placementId) {
-          _isUnityRewardedLoaded = false;
-          _loadUnityRewarded();
-          onDismissed?.call();
-        },
-      );
-    } else {
-      onDismissed?.call();
-    }
   }
 
   void dispose() {

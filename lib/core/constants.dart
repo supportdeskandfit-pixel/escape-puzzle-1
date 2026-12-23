@@ -30,21 +30,9 @@ class AppConstants {
       AdSecrets.admobInterstitialUnitId;
   static const String admobRewardedUnitId = AdSecrets.admobRewardedUnitId;
 
-  static const String unityGameId = 'YOUR_UNITY_GAME_ID';
-  static const String unityBannerAdId = 'Banner_Android';
-  static const String unityInterstitialAdId = 'Interstitial_Android';
-  static const String unityRewardedAdId = 'Rewarded_Android';
-  static const bool unityTestMode = true;
-
-  // static const String applovinSdkKey = 'YOUR_APPLOVIN_SDK_KEY';
-  // static const String applovinBannerAdId = 'YOUR_APPLOVIN_BANNER_AD_UNIT_ID';
-  // static const String applovinInterstitialAdId = 'YOUR_APPLOVIN_INTERSTITIAL_AD_UNIT_ID';
-  // static const String applovinRewardedAdId = 'YOUR_APPLOVIN_REWARDED_AD_UNIT_ID';
 
   // Ad Network Feature Toggles
   static const bool enableAdMob = true;
-  static const bool enableUnityAds = false;
-  static const bool enableAppLovin = false;
 
   static const int interstitialEveryNLevels = 4;
 

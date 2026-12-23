@@ -76,10 +76,15 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     return true;
   }
 
-  // Group colors for colorLock / colorKey pairs are retrieved dynamically from AppColors.getGroupColor
-
+  // Cache the level-specific index, never a theme-specific Paint or Color.
+  final int? groupRank;
+  late final int _paletteIndex = arrowModel.colorGroup == null
+      ? AppColors.arrowIndex(gameState.level.levelNumber, arrowModel.id)
+      : AppColors.groupIndex(
+          gameState.level.levelNumber, groupRank ?? arrowModel.colorGroup!);
 
   ArrowComponent({
+    this.groupRank,
     required this.arrowModel,
     required this.cellSize,
     required this.gameState,
@@ -577,14 +582,14 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
         tailPx,
         sw * 0.70,
         Paint()
-          ..color = Colors.white
+          ..color = mainColor
           ..style = PaintingStyle.fill,
       );
       canvas.drawCircle(
         tailPx,
         sw * 0.45,
         Paint()
-          ..color = mainColor
+          ..color = AppColors.gridBg
           ..style = PaintingStyle.fill,
       );
     }
@@ -725,12 +730,9 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
 
   Color _color() {
     if (arrowModel.state == ArrowState.blocked || _isBlockedAnimating) {
-      return const Color(0xFFE11D48); // Vibrant red error color on block
+      return AppColors.blockedArrow;
     }
-    if (arrowModel.colorGroup != null) {
-      return AppColors.getGroupColor(arrowModel.colorGroup!);
-    }
-    return AppColors.arrowUp;
+    return AppColors.arrowPalette[_paletteIndex];
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -772,7 +774,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     if (type == OrphanDotType.neutral)
       return; // Neutral empty dots can be left empty
 
-    const Color baseColor = Color(0xFFF59E0B); // Gold/orange redirect plate
+    final baseColor = AppColors.accentGold; // Gold/orange redirect plate
 
     // Solid dot body (plate) - enlarged to be highly visible
     canvas.drawCircle(
@@ -820,7 +822,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
       canvas.rotate(angle);
 
       final linePaint = Paint()
-        ..color = Colors.white
+        ..color = AppColors.onGold
         ..style = PaintingStyle.stroke
         ..strokeWidth = cs * 0.075 // Thick lines
         ..strokeCap = StrokeCap.round;
@@ -839,7 +841,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
       canvas.drawPath(
         arrowheadPath,
         Paint()
-          ..color = Colors.white
+          ..color = AppColors.onGold
           ..style = PaintingStyle.fill,
       );
 
@@ -850,7 +852,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
         center,
         cs * 0.075,
         Paint()
-          ..color = Colors.white.withValues(alpha: 0.85)
+          ..color = AppColors.onGold.withValues(alpha: 0.85)
           ..style = PaintingStyle.fill,
       );
     }

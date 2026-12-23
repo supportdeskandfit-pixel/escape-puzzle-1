@@ -1,16 +1,17 @@
-name: Android debug APK
+name: Android split release APK
 
 on:
   workflow_dispatch:
   push:
+    branches: [jetblack-slim]
+  pull_request:
     branches: [main]
-    paths: ['.github/workflows/android-debug.yml']
 
 permissions:
   contents: read
 
 jobs:
-  debug:
+  release:
     runs-on: ubuntu-latest
     env:
       GRADLE_OPTS: >-
@@ -38,9 +39,9 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.pub-cache
-          key: ${{ runner.os }}-android-debug-3.44.4-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.yaml', 'pubspec.lock') }}
+          key: ${{ runner.os }}-android-release-3.44.4-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.yaml', 'pubspec.lock') }}
           restore-keys: |
-            ${{ runner.os }}-android-debug-3.44.4-
+            ${{ runner.os }}-android-release-3.44.4-
       - name: Configure Gradle mirrors for all builds
         shell: bash
         run: |
@@ -103,30 +104,42 @@ jobs:
           GROOVY
       - name: Prepare Gradle wrapper
         run: chmod +x android/gradlew
+      - name: Prepare AdMob configuration
+        env:
+          AD_SECRETS_DART: ${{ secrets.AD_SECRETS_DART }}
+        run: |
+          target=lib/core/ad_secrets.dart
+          if [[ -n "$AD_SECRETS_DART" ]]; then
+            printf '%s\n' "$AD_SECRETS_DART" > "$target"
+            echo "Using CI ad configuration"
+          elif [[ ! -f "$target" ]]; then
+            cp lib/core/ad_secrets_example.dart "$target"
+            echo "Using example ad configuration"
+          else
+            echo "Using tracked test ad configuration"
+          fi
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - name: Build debug APK
-        shell: bash
+      - run: flutter test test/binary_codec_test.dart
+      - run: flutter test test/neon_palette_test.dart
+      - name: Build release APKs
         run: |
-          args=()
-          if [[ -f android/app/google-services.json ]]; then
-            args+=(--dart-define=FIREBASE_CONFIGURED=true)
-          fi
-          for attempt in 1 2 3; do
-            if flutter build apk --debug --no-pub "${args[@]}"; then
-              exit 0
-            else
-              status=$?
-            fi
-            if (( attempt == 3 )); then
-              exit "$status"
-            fi
-            delay=$((30 * attempt))
-            echo "::warning::APK build attempt $attempt failed. Retrying in ${delay}s."
-            sleep "$delay"
-          done
+          firebase=false
+          if [[ -f android/app/google-services.json ]]; then firebase=true; fi
+          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define=FIREBASE_CONFIGURED="$firebase"
+          stat -c '%n %s bytes' build/app/outputs/flutter-apk/app-*-release.apk
       - uses: actions/upload-artifact@v6
         with:
-          name: escape-puzzle-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: arm64-v8a
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: armeabi-v7a
+          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: symbols
+          path: build/symbols/
           if-no-files-found: error

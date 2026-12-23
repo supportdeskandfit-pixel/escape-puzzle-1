@@ -358,7 +358,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               minBlastForce: 35,
               gravity: 0.18,
               shouldLoop: false,
-              colors: const [
+              colors: AppColors.isDark ? AppColors.neon : const [
                 Color(0xFF8B79ED),
                 Color(0xFFA89BF2),
                 Color(0xFF6C5CE7),
@@ -383,7 +383,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               minBlastForce: 40,
               gravity: 0.15,
               shouldLoop: false,
-              colors: const [
+              colors: AppColors.isDark ? AppColors.neon : const [
                 Color(0xFF8B79ED),
                 Color(0xFFA89BF2),
                 Color(0xFF6C5CE7),
@@ -408,7 +408,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               minBlastForce: 40,
               gravity: 0.15,
               shouldLoop: false,
-              colors: const [
+              colors: AppColors.isDark ? AppColors.neon : const [
                 Color(0xFF8B79ED),
                 Color(0xFFA89BF2),
                 Color(0xFF6C5CE7),
@@ -483,7 +483,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         color: Colors.white,
                       ),
                     ),
-                    backgroundColor: const Color(0xFFDC2626),
+                    backgroundColor: AppColors.warning,
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -780,7 +780,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 height: 50,
                 child: const UnifiedBannerAd(
                   admobUnitId: AppConstants.admobBannerUnitId,
-                  unityPlacementId: AppConstants.unityBannerAdId,
                 ),
               ),
             ],
@@ -819,7 +818,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Arrows slide in the direction they point. Tap an arrow to make it escape the grid! Arrows cannot pass through other arrows, so plan their escape order carefully.',
         icon: LucideIcons.playCircle,
-        iconColor: const Color(0xFF8B79ED),
+        iconColor: AppColors.primary,
         animationWidget: _buildNormalArrowAnimation(),
         stepText: '1/3',
       );
@@ -829,7 +828,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Arrows with matching colors are paired together! Tap on either arrow in the pair, and both will slide out together simultaneously. Make sure both exit paths are clear!',
         icon: LucideIcons.coins,
-        iconColor: const Color(0xFFFF4757),
+        iconColor: AppColors.heartRed,
         animationWidget: _buildColorLockAnimation(),
         stepText: '2/3',
       );
@@ -839,7 +838,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Gold deflector dots change the direction of exiting arrows! Trace the exit path through the deflector dots to make sure the arrow escapes successfully.',
         icon: LucideIcons.rotateCw,
-        iconColor: const Color(0xFFFFD544),
+        iconColor: AppColors.coinGold,
         animationWidget: _buildDeflectorAnimation(),
         stepText: '3/3',
       );
@@ -1184,8 +1183,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     // Color-pair tutorial: show two arrows in DIFFERENT colors so players
     // understand that "matching colors = paired". Arrow 1 exits upward
     // (coral/red), Arrow 2 exits rightward (cyan/teal) — both at the same time.
-    final Color color1 = AppColors.getGroupColor(0); // group 0 pair color
-    final Color color2 = AppColors.getGroupColor(1); // group 1 pair color
+    final Color color1 = AppColors.getGroupColor(0, level: _level.levelNumber); // group 0 pair color
+    final Color color2 = AppColors.getGroupColor(1, level: _level.levelNumber); // group 1 pair color
     return Container(
       height: 110,
       width: double.infinity,
@@ -1253,8 +1252,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.link_rounded,
-                        color: Color(0xFF71717A), size: 18),
+                    Icon(Icons.link_rounded,
+                        color: AppColors.textMuted, size: 18),
                   ],
                 ),
 
@@ -1344,19 +1343,19 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFD544),
+              color: AppColors.coinGold,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFD544).withValues(alpha: 0.3),
+                  color: AppColors.coinGold.withValues(alpha: 0.3),
                   blurRadius: 8,
                 ),
               ],
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.arrow_upward_rounded,
-                color: Colors.white,
+                color: AppColors.onGold,
                 size: 16,
               ),
             ),
@@ -1431,7 +1430,7 @@ class _TimerDisplay extends StatelessWidget {
     final progress = (timeRemaining / totalTime).clamp(0.0, 1.0);
 
     final color = isLowTime
-        ? const Color(0xFFFF4757) // Vibrant red/orange warning
+        ? AppColors.heartRed // Vibrant red/orange warning
         : (levelType == LevelType.god
             ? AppColors.accent
             : AppColors.accentOrange);
@@ -1443,7 +1442,7 @@ class _TimerDisplay extends StatelessWidget {
         color: AppColors.surface.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isLowTime ? const Color(0xFFFF4757) : AppColors.surfaceLight,
+          color: isLowTime ? AppColors.heartRed : AppColors.surfaceLight,
           width: 1.5,
         ),
         boxShadow: [
@@ -1674,9 +1673,7 @@ class _LevelCompleteDialog extends StatelessWidget {
   });
 
   bool get _showAds =>
-      AppConstants.enableAdMob ||
-      AppConstants.enableUnityAds ||
-      AppConstants.enableAppLovin;
+      AppConstants.enableAdMob;
 
   @override
   Widget build(BuildContext context) {
@@ -1726,7 +1723,7 @@ class _LevelCompleteDialog extends StatelessWidget {
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
                           color: i < stars
-                              ? const Color(0xFFFFD544)
+                              ? AppColors.coinGold
                               : AppColors.surfaceLight,
                           size: 38,
                         ),
@@ -1751,9 +1748,9 @@ class _LevelCompleteDialog extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.coins,
-                    color: Color(0xFFFFD544),
+                    color: AppColors.coinGold,
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -1871,9 +1868,7 @@ class _GameOverDialog extends StatelessWidget {
   });
 
   bool get _showAds =>
-      AppConstants.enableAdMob ||
-      AppConstants.enableUnityAds ||
-      AppConstants.enableAppLovin;
+      AppConstants.enableAdMob;
 
   @override
   Widget build(BuildContext context) {
@@ -2531,19 +2526,19 @@ class _LevelLoadingScreenState extends State<_LevelLoadingScreen>
                     children: [
                       ArrowLine(
                           direction: ArrowDirection.left,
-                          color: AppColors.arrowLeft,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Left'),
                           size: 48,
                           strokeWidth: 5.5),
                       const SizedBox(width: 8),
                       ArrowLine(
                           direction: ArrowDirection.up,
-                          color: AppColors.arrowUp,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Up'),
                           size: 48,
                           strokeWidth: 5.5),
                       const SizedBox(width: 8),
                       ArrowLine(
                           direction: ArrowDirection.right,
-                          color: AppColors.arrowRight,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Right'),
                           size: 48,
                           strokeWidth: 5.5),
                     ],
@@ -2587,8 +2582,8 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _flame;
-  static const _bossRed = Color(0xFFFF4757);
-  static const _bossGlow = Color(0xFFF43F5E);
+  static Color get _bossRed => AppColors.isDark ? AppColors.heartRed : const Color(0xFFFF4757);
+  static Color get _bossGlow => AppColors.isDark ? AppColors.neon[5] : const Color(0xFFF43F5E);
 
   @override
   void initState() {
@@ -2609,7 +2604,7 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: AppColors.isDark ? const BoxDecoration(color: AppColors.black) : const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFF1F0810), Color(0xFF330D1B), Color(0xFF09090D)],
             begin: Alignment.topCenter,
@@ -2646,7 +2641,7 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(LucideIcons.swords, color: _bossGlow, size: 16),
+                    Icon(LucideIcons.swords, color: _bossGlow, size: 16),
                     const SizedBox(width: 8),
                     Text(
                       'Boss',
@@ -2658,7 +2653,7 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(LucideIcons.swords, color: _bossGlow, size: 16),
+                    Icon(LucideIcons.swords, color: _bossGlow, size: 16),
                   ],
                 ),
               ),
@@ -2713,9 +2708,9 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _glow;
-  static const _godPurple = Color(0xFF6C5CE7);
-  static const _godGlow = Color(0xFFC4B5FD);
-  static const _godGold = Color(0xFFFFD544);
+  static Color get _godPurple => AppColors.isDark ? AppColors.primary : const Color(0xFF6C5CE7);
+  static Color get _godGlow => AppColors.isDark ? AppColors.neon[1] : const Color(0xFFC4B5FD);
+  static Color get _godGold => AppColors.isDark ? AppColors.coinGold : const Color(0xFFFFD544);
 
   @override
   void initState() {
@@ -2736,7 +2731,7 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: AppColors.isDark ? const BoxDecoration(color: AppColors.black) : const BoxDecoration(
           gradient: LinearGradient(
             colors: [Color(0xFF120B2E), Color(0xFF1E1348), Color(0xFF07070C)],
             begin: Alignment.topCenter,
@@ -2792,7 +2787,7 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(LucideIcons.sparkles, color: _godGold, size: 16),
+                    Icon(LucideIcons.sparkles, color: _godGold, size: 16),
                     const SizedBox(width: 8),
                     Text(
                       'God Mode',
@@ -2804,7 +2799,7 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
                       ),
                     ),
                     const SizedBox(width: 8),
-                    const Icon(LucideIcons.sparkles, color: _godGold, size: 16),
+                    Icon(LucideIcons.sparkles, color: _godGold, size: 16),
                   ],
                 ),
               ),

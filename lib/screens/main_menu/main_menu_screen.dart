@@ -159,9 +159,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                     // Coins counter (replaced water drops with coins icon)
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           LucideIcons.coins,
-                          color: Color(0xFFFFD544), // Premium gold coin color
+                          color: AppColors.coinGold, // Premium gold coin color
                           size: 22,
                         ),
                         const SizedBox(width: 6),
@@ -240,12 +240,12 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                             : 'DEMO MODE DEACTIVATED',
                         style: GoogleFonts.nunito(
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: progress.isDemoMode ? AppColors.onGold : Colors.white,
                         ),
                       ),
                       backgroundColor: progress.isDemoMode
-                          ? const Color(0xFFF59E0B)
-                          : const Color(0xFF272733),
+                          ? AppColors.accentGold
+                          : AppColors.isDark ? AppColors.divider : const Color(0xFF272733),
                       duration: const Duration(seconds: 3),
                     ),
                   );
@@ -274,7 +274,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF59E0B),
+                          color: AppColors.accentGold,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -282,7 +282,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           style: GoogleFonts.nunito(
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
-                            color: Colors.white,
+                            color: AppColors.onGold,
                             letterSpacing: 1.2,
                           ),
                         ),
@@ -316,7 +316,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: const UnifiedBannerAd(
                   admobUnitId: AppConstants.admobBannerUnitId,
-                  unityPlacementId: AppConstants.unityBannerAdId,
                 ),
               ),
             ],
@@ -375,21 +374,21 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             final isDark = AppColors.isDark;
 
             if (!isUnlocked) {
-              bubbleColor = isDark ? const Color(0xFF1A1A22) : const Color(0xFFE4E4E7); // Obsidian vs light gray
-              textColor = isDark ? const Color(0xFF71717A) : const Color(0xFF52525B).withValues(alpha: 0.5);
+              bubbleColor = isDark ? AppColors.surface : const Color(0xFFE4E4E7); // Obsidian vs light gray
+              textColor = isDark ? AppColors.textMuted : const Color(0xFF52525B).withValues(alpha: 0.5);
             } else if (type == LevelType.god) {
-              bubbleColor = const Color(0xFFE11D48); // Red for God levels
+              bubbleColor = AppColors.heartRed; // Red for God levels
               textColor = Colors.white;
             } else if (type == LevelType.boss) {
-              bubbleColor = const Color(0xFFD946EF); // Purple for Boss levels
+              bubbleColor = AppColors.boss; // Purple for Boss levels
               textColor = Colors.white;
             } else {
               bubbleColor = isCurrent 
-                  ? (isDark ? const Color(0xFFFFD544) : const Color(0xFF6C5CE7)) 
-                  : (isDark ? const Color(0xFF272733) : const Color(0xFFECEAF6));
+                  ? (isDark ? AppColors.accentGold : const Color(0xFF6C5CE7))
+                  : (isDark ? AppColors.surfaceLight : const Color(0xFFECEAF6));
               textColor = isCurrent 
-                  ? Colors.white 
-                  : (isDark ? const Color(0xFFF4F4F5) : const Color(0xFF52525B));
+                  ? AppColors.onGold
+                  : (isDark ? AppColors.textPrimary : const Color(0xFF52525B));
             }
 
             return Container(
@@ -406,7 +405,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           height: 4,
                           color: lvl == 1
                               ? Colors.transparent
-                              : (isDark ? const Color(0xFF1A1A22) : const Color(0xFFDDD9F2)),
+                              : (isDark ? AppColors.surface : const Color(0xFFDDD9F2)),
                         ),
                       ),
                       SizedBox(width: size),
@@ -415,7 +414,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           height: 4,
                           color: lvl == totalLevels
                               ? Colors.transparent
-                              : (isDark ? const Color(0xFF1A1A22) : const Color(0xFFDDD9F2)),
+                              : (isDark ? AppColors.surface : const Color(0xFFDDD9F2)),
                         ),
                       ),
                     ],
@@ -445,7 +444,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                                 color: Colors.white,
                               ),
                             ),
-                            backgroundColor: const Color(0xFFDC2626),
+                            backgroundColor: AppColors.warning,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -514,9 +513,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
     final Color baseColor;
     if (levelType == LevelType.god) {
-      baseColor = const Color(0xFFE11D48); // Red for God levels
+      baseColor = AppColors.heartRed; // Red for God levels
     } else if (levelType == LevelType.boss) {
-      baseColor = const Color(0xFFD946EF); // Purple for Boss levels
+      baseColor = AppColors.boss; // Purple for Boss levels
     } else {
       switch (difficulty) {
         case Difficulty.tutorial:
