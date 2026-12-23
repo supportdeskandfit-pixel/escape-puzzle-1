@@ -24,10 +24,6 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}"/>
 
-        <!-- AppLovin SDK Key (replace with your key before publishing) -->
-        <meta-data
-            android:name="applovin.sdk.key"
-            android:value="YOUR_APPLOVIN_SDK_KEY"/>
 
         <!-- Disable Ad Manager if not using it -->
         <meta-data
@@ -59,7 +55,7 @@
             android:value="2" />
     </application>
 
-    <!-- Required for Unity Ads -->
+    <!-- HTTPS links for url_launcher -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />

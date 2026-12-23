@@ -780,7 +780,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                 height: 50,
                 child: const UnifiedBannerAd(
                   admobUnitId: AppConstants.admobBannerUnitId,
-                  unityPlacementId: AppConstants.unityBannerAdId,
                 ),
               ),
             ],
@@ -1674,9 +1673,7 @@ class _LevelCompleteDialog extends StatelessWidget {
   });
 
   bool get _showAds =>
-      AppConstants.enableAdMob ||
-      AppConstants.enableUnityAds ||
-      AppConstants.enableAppLovin;
+      AppConstants.enableAdMob;
 
   @override
   Widget build(BuildContext context) {
@@ -1871,9 +1868,7 @@ class _GameOverDialog extends StatelessWidget {
   });
 
   bool get _showAds =>
-      AppConstants.enableAdMob ||
-      AppConstants.enableUnityAds ||
-      AppConstants.enableAppLovin;
+      AppConstants.enableAdMob;
 
   @override
   Widget build(BuildContext context) {

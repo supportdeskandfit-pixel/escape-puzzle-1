@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 import '../core/constants.dart';
 
 class UnifiedBannerAd extends StatefulWidget {
   final String admobUnitId;
-  final String unityPlacementId;
 
   const UnifiedBannerAd({
     super.key,
     required this.admobUnitId,
-    required this.unityPlacementId,
   });
 
   @override
@@ -89,22 +86,6 @@ class _UnifiedBannerAdState extends State<UnifiedBannerAd> {
           ),
         );
       }
-    }
-
-
-
-    // 3. Unity Ads (Priority 3)
-    if (AppConstants.enableUnityAds) {
-      return SizedBox(
-        width: 320,
-        height: 50,
-        child: UnityBannerAd(
-          placementId: widget.unityPlacementId,
-          onFailed: (placementId, error, message) {
-            debugPrint('Unity Banner failed: $error - $message');
-          },
-        ),
-      );
     }
 
     // If no ad network is active or all failed

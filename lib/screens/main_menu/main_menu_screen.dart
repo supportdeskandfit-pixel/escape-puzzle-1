@@ -316,7 +316,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: const UnifiedBannerAd(
                   admobUnitId: AppConstants.admobBannerUnitId,
-                  unityPlacementId: AppConstants.unityBannerAdId,
                 ),
               ),
             ],
