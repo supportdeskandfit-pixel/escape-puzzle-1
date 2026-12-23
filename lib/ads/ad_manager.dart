@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class AdManager extends ChangeNotifier {
+  static const diagnosticsEnabled = kDebugMode || bool.fromEnvironment('ADMOB_DIAGNOSTICS');
+
   static const _configured = bool.fromEnvironment('ADMOB_ENABLED');
   static const bannerId = String.fromEnvironment('ADMOB_BANNER_ID');
   static const _interstitialId = String.fromEnvironment('ADMOB_INTERSTITIAL_ID');
@@ -25,7 +27,7 @@ class AdManager extends ChangeNotifier {
   Map<String, String> get diagnostics => Map.unmodifiable(_diagnostics);
 
   void recordDiagnostic(String item, String value) {
-    if (!kDebugMode || _diagnostics[item] == value || _disposed) return;
+    if (!diagnosticsEnabled || _diagnostics[item] == value || _disposed) return;
     _diagnostics[item] = value;
     // Banner widgets can start loading during the same frame as their parent.
     scheduleMicrotask(() {

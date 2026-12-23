@@ -123,7 +123,8 @@ jobs:
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test test/binary_codec_test.dart
       - run: flutter test test/neon_palette_test.dart
-      - name: Build ARM64 debug APK or verify Play bundle
+      - run: flutter test test/ad_diagnostics_screen_test.dart
+      - name: Build optimized ARM64 test APK or verify Play bundle
         run: |
           args=()
           if [[ -n "$MY_PRIVACY_URL" ]]; then
@@ -151,9 +152,23 @@ jobs:
             for name in ADMOB_APP_ID ADMOB_BANNER_ID ADMOB_INTERSTITIAL_ID; do
               printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"
             done
-            flutter build apk --debug --target-platform android-arm64 "${args[@]}"
+            flutter build apk --release --split-per-abi --target-platform android-arm64 \
+              --dart-define=ADMOB_DIAGNOSTICS=true "${args[@]}"
+            sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+            tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+            unsigned=build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+            apk=build/arrow-neon/Arrow-Neon-Compact-Test.apk
+            test -s "$unsigned"
             mkdir -p build/arrow-neon
-            cp build/app/outputs/flutter-apk/app-debug.apk build/arrow-neon/Arrow-Neon-AdMob-arm64-test.apk
+            umask 077
+            key_dir=$(mktemp -d "$RUNNER_TEMP/arrow-test.XXXXXXXX")
+            trap 'rm -rf "$key_dir"' EXIT
+            keytool -genkeypair -keystore "$key_dir/debug.p12" -storetype PKCS12 \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -dname 'CN=Android Debug,O=Android,C=US'
+            "$tools/zipalign" -P 16 -f 4 "$unsigned" "$key_dir/aligned.apk"
+            "$tools/apksigner" sign --ks "$key_dir/debug.p12" --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --out "$apk" "$key_dir/aligned.apk"
           else
             flutter build appbundle --release --obfuscate --split-debug-info=build/symbols "${args[@]}"
             test -s build/app/outputs/bundle/release/app-release.aab
@@ -197,29 +212,35 @@ jobs:
       - name: Verify and package the phone test APK
         if: github.ref == 'refs/heads/admob-own-ids'
         run: |
-          apk=build/arrow-neon/Arrow-Neon-AdMob-arm64-test.apk
+          apk=build/arrow-neon/Arrow-Neon-Compact-Test.apk
           sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
           tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools/apksigner" verify "$apk"
           python3 - <<'PYTHON'
           import os
+          from pathlib import Path
           from zipfile import ZipFile
-          with ZipFile('build/arrow-neon/Arrow-Neon-AdMob-arm64-test.apk') as apk:
+          with ZipFile('build/arrow-neon/Arrow-Neon-Compact-Test.apk') as apk:
               manifest = apk.read('AndroidManifest.xml')
               app_id = os.environ['ADMOB_APP_ID']
               assert any(app_id.encode(codec) in manifest for codec in ('utf-8', 'utf-16-le')), 'Missing AdMob app ID'
               assert all('AD_ID'.encode(codec) not in manifest for codec in ('utf-8', 'utf-16-le')), 'Advertising ID permission is present'
-              kernel = apk.read('assets/flutter_assets/kernel_blob.bin')
+              assert 'assets/flutter_assets/kernel_blob.bin' not in apk.namelist(), 'Debug kernel was packaged'
+              aot = apk.read('lib/arm64-v8a/libapp.so')
               for name in ('ADMOB_BANNER_ID', 'ADMOB_INTERSTITIAL_ID', 'MY_PRIVACY_URL'):
-                  assert os.environ[name].encode() in kernel, f'Missing compiled configuration for {name}'
+                  assert any(os.environ[name].encode(codec) in aot for codec in ('utf-8', 'utf-16-le')), f'Missing compiled configuration for {name}'
+              assert b'Ad Diagnostics' in aot, 'Ad Diagnostics is missing'
               assert 'lib/arm64-v8a/libflutter.so' in apk.namelist(), 'Missing ARM64 Flutter library'
-          print('APK signature, three AdMob values, privacy URL and ARM64 verified')
+              for asset in Path('assets').rglob('*'):
+                  if asset.is_file() and (asset.parts[1] in ('audio', 'images') or asset.name == 'levels.bin'):
+                      assert apk.read('assets/flutter_assets/' + asset.as_posix()) == asset.read_bytes(), asset
+          print('APK signature, AdMob, diagnostic screen, privacy URL and original game assets verified')
           PYTHON
       - uses: actions/upload-artifact@v6
         if: github.ref == 'refs/heads/admob-own-ids'
         with:
           name: arrow-neon-admob-arm64-apk
-          path: build/arrow-neon/Arrow-Neon-AdMob-arm64-test.apk
+          path: build/arrow-neon/Arrow-Neon-Compact-Test.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v6
         if: github.ref != 'refs/heads/admob-own-ids'

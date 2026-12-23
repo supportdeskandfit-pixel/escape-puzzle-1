@@ -1,11 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_colors.dart';
 import '../../ads/ad_manager.dart';
-import '../../widgets/unified_banner_ad.dart';
+import 'ad_diagnostics_screen.dart';
 import '../../core/constants.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../core/audio_manager.dart';
@@ -29,44 +28,9 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _showAdDiagnostics(BuildContext context) {
-    final ads = context.read<AdManager>();
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => ListenableBuilder(
-        listenable: ads,
-        builder: (context, _) => AlertDialog(
-          title: const Text('Ad Diagnostics'),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
-          contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final entry in ads.diagnostics.entries)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    child: SelectableText('${entry.key}: ${entry.value}'),
-                  ),
-                if (ads.canShowAds)
-                  const LayoutBuilder(builder: _buildSampleBanner),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      ),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => const AdDiagnosticsScreen()),
     );
-  }
-
-  static Widget _buildSampleBanner(BuildContext context, BoxConstraints constraints) {
-    if (constraints.maxWidth < 320) return const SizedBox.shrink();
-    return const Center(child: UnifiedBannerAd(useGoogleSample: true));
   }
 
   @override
@@ -112,134 +76,134 @@ class SettingsScreen extends StatelessWidget {
               ),
 
               Expanded(
-                child: Padding(
+                child: ListView(
                   padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      _SettingsTile(
-                        icon: Icons.volume_up_outlined,
-                        label: 'Sound Effects',
-                        trailing: Switch(
-                          value: progress.soundEnabled,
-                          onChanged: (val) {
-                            AudioManager.instance.playClick();
-                            progress.setSoundEnabled(val);
-                          },
-                          activeThumbColor: AppColors.primary,
+                  children: [
+                  _SettingsTile(
+                    icon: Icons.volume_up_outlined,
+                    label: 'Sound Effects',
+                    trailing: Switch(
+                      value: progress.soundEnabled,
+                      onChanged: (val) {
+                        AudioManager.instance.playClick();
+                        progress.setSoundEnabled(val);
+                      },
+                      activeThumbColor: AppColors.primary,
+                    ),
+                  ),
+                  _SettingsTile(
+                    icon: Icons.music_note_outlined,
+                    label: 'Background Music',
+                    trailing: Switch(
+                      value: progress.musicEnabled,
+                      onChanged: (val) {
+                        AudioManager.instance.playClick();
+                        progress.setMusicEnabled(val);
+                      },
+                      activeThumbColor: AppColors.primary,
+                    ),
+                  ),
+                  _SettingsTile(
+                    icon: Icons.vibration_rounded,
+                    label: 'Haptic Feedback',
+                    trailing: Switch(
+                      value: progress.vibrationEnabled,
+                      onChanged: (val) {
+                        AudioManager.instance.playClick();
+                        progress.setVibrationEnabled(val);
+                      },
+                      activeThumbColor: AppColors.primary,
+                    ),
+                  ),
+                  _SettingsTile(
+                    icon: Icons.brightness_medium_outlined,
+                    label: 'Theme Mode',
+                    trailing: DropdownButtonHideUnderline(
+                      child: DropdownButton<ThemeMode>(
+                        value: progress.themeMode,
+                        dropdownColor: AppColors.surface,
+                        icon: Icon(Icons.arrow_drop_down,
+                            color: AppColors.textPrimary),
+                        style: GoogleFonts.nunito(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
                         ),
-                      ),
-                      _SettingsTile(
-                        icon: Icons.music_note_outlined,
-                        label: 'Background Music',
-                        trailing: Switch(
-                          value: progress.musicEnabled,
-                          onChanged: (val) {
-                            AudioManager.instance.playClick();
-                            progress.setMusicEnabled(val);
-                          },
-                          activeThumbColor: AppColors.primary,
-                        ),
-                      ),
-                      _SettingsTile(
-                        icon: Icons.vibration_rounded,
-                        label: 'Haptic Feedback',
-                        trailing: Switch(
-                          value: progress.vibrationEnabled,
-                          onChanged: (val) {
-                            AudioManager.instance.playClick();
-                            progress.setVibrationEnabled(val);
-                          },
-                          activeThumbColor: AppColors.primary,
-                        ),
-                      ),
-                      _SettingsTile(
-                        icon: Icons.brightness_medium_outlined,
-                        label: 'Theme Mode',
-                        trailing: DropdownButtonHideUnderline(
-                          child: DropdownButton<ThemeMode>(
-                            value: progress.themeMode,
-                            dropdownColor: AppColors.surface,
-                            icon: Icon(Icons.arrow_drop_down,
-                                color: AppColors.textPrimary),
-                            style: GoogleFonts.nunito(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: ThemeMode.system,
-                                child: Text('System'),
-                              ),
-                              DropdownMenuItem(
-                                value: ThemeMode.light,
-                                child: Text('Light'),
-                              ),
-                              DropdownMenuItem(
-                                value: ThemeMode.dark,
-                                child: Text('Dark'),
-                              ),
-                            ],
-                            onChanged: (ThemeMode? val) {
-                              if (val != null) {
-                                AudioManager.instance.playClick();
-                                progress.setThemeMode(val);
-                              }
-                            },
+                        items: const [
+                          DropdownMenuItem(
+                            value: ThemeMode.system,
+                            child: Text('System'),
                           ),
-                        ),
-                      ),
-                      Divider(color: AppColors.surfaceLight, height: 32),
-                      if (kDebugMode)
-                        _SettingsTile(
-                          icon: Icons.bug_report_outlined,
-                          label: 'Ad Diagnostics',
-                          trailing: Icon(Icons.chevron_right_rounded,
-                              color: AppColors.textSecondary),
-                          onTap: () => _showAdDiagnostics(context),
-                        ),
-                      if (ads.privacyOptionsRequired)
-                        _SettingsTile(
-                          icon: Icons.shield_outlined,
-                          label: 'Ad Privacy Choices',
-                          trailing: Icon(Icons.chevron_right_rounded,
-                              color: AppColors.textSecondary),
-                          onTap: ads.showPrivacyOptions,
-                        ),
-                      if (_privacyPolicyUrl.startsWith('https://'))
-                        _SettingsTile(
-                          icon: Icons.privacy_tip_outlined,
-                          label: 'Privacy Policy',
-                          trailing: Icon(Icons.chevron_right_rounded,
-                              color: AppColors.textSecondary),
-                          onTap: () => _launchUrl(_privacyPolicyUrl),
-                        ),
-                      _SettingsTile(
-                        icon: Icons.star_outline_rounded,
-                        label: 'Rate the App',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: AppColors.textSecondary),
-                        onTap: () => _launchUrl(_playStoreUrl),
-                      ),
-                      const Spacer(),
-                      FutureBuilder<PackageInfo>(
-                        future: PackageInfo.fromPlatform(),
-                        builder: (context, snapshot) {
-                          final version = snapshot.data?.version ?? '1.0.4';
-                          final buildNumber = snapshot.data?.buildNumber ?? '5';
-                          return Text(
-                            '${AppConstants.appName} v$version+$buildNumber',
-                            style: GoogleFonts.nunito(
-                                color: AppColors.textMuted, fontSize: 12),
-                          );
+                          DropdownMenuItem(
+                            value: ThemeMode.light,
+                            child: Text('Light'),
+                          ),
+                          DropdownMenuItem(
+                            value: ThemeMode.dark,
+                            child: Text('Dark'),
+                          ),
+                        ],
+                        onChanged: (ThemeMode? val) {
+                          if (val != null) {
+                            AudioManager.instance.playClick();
+                            progress.setThemeMode(val);
+                          }
                         },
                       ),
-                      Text(AppConstants.packageId,
-                          style: GoogleFonts.nunito(
-                              color: AppColors.textMuted, fontSize: 11)),
-                      const SizedBox(height: 16),
-                    ],
+                    ),
                   ),
+                  Divider(color: AppColors.surfaceLight, height: 32),
+                  if (AdManager.diagnosticsEnabled)
+                    _SettingsTile(
+                      icon: Icons.bug_report_outlined,
+                      label: 'Ad Diagnostics',
+                      trailing: Icon(Icons.chevron_right_rounded,
+                          color: AppColors.textSecondary),
+                      onTap: () => _showAdDiagnostics(context),
+                    ),
+                  if (ads.privacyOptionsRequired)
+                    _SettingsTile(
+                      icon: Icons.shield_outlined,
+                      label: 'Ad Privacy Choices',
+                      trailing: Icon(Icons.chevron_right_rounded,
+                          color: AppColors.textSecondary),
+                      onTap: ads.showPrivacyOptions,
+                    ),
+                  if (_privacyPolicyUrl.startsWith('https://'))
+                    _SettingsTile(
+                      icon: Icons.privacy_tip_outlined,
+                      label: 'Privacy Policy',
+                      trailing: Icon(Icons.chevron_right_rounded,
+                          color: AppColors.textSecondary),
+                      onTap: () => _launchUrl(_privacyPolicyUrl),
+                    ),
+                  _SettingsTile(
+                    icon: Icons.star_outline_rounded,
+                    label: 'Rate the App',
+                    trailing: Icon(Icons.chevron_right_rounded,
+                        color: AppColors.textSecondary),
+                    onTap: () => _launchUrl(_playStoreUrl),
+                  ),
+                  const SizedBox(height: 24),
+                  FutureBuilder<PackageInfo>(
+                    future: PackageInfo.fromPlatform(),
+                    builder: (context, snapshot) {
+                      final version = snapshot.data?.version ?? '1.0.4';
+                      final buildNumber = snapshot.data?.buildNumber ?? '5';
+                      return Text(
+                        '${AppConstants.appName} v$version+$buildNumber',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.nunito(
+                            color: AppColors.textMuted, fontSize: 12),
+                      );
+                    },
+                  ),
+                  Text(AppConstants.packageId,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.nunito(
+                          color: AppColors.textMuted, fontSize: 11)),
+                  const SizedBox(height: 16),
+                  ],
                 ),
               ),
             ],
