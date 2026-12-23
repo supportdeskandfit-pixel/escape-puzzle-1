@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_colors.dart';
+import '../../ads/ad_manager.dart';
 import '../../core/constants.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../core/audio_manager.dart';
@@ -28,6 +29,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressRepository>();
+    final ads = context.watch<AdManager>();
 
     return Scaffold(
       body: Container(
@@ -145,6 +147,14 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       Divider(color: AppColors.surfaceLight, height: 32),
+                      if (ads.privacyOptionsRequired)
+                        _SettingsTile(
+                          icon: Icons.shield_outlined,
+                          label: 'Ad Privacy Choices',
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              color: AppColors.textSecondary),
+                          onTap: ads.showPrivacyOptions,
+                        ),
                       if (_privacyPolicyUrl.startsWith('https://'))
                         _SettingsTile(
                           icon: Icons.privacy_tip_outlined,

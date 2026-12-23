@@ -3,9 +3,9 @@ name: Play Store game bundle
 on:
   workflow_dispatch:
   push:
-    branches: [playstore-clean, main]
+    branches: [admob-own-ids, playstore-clean, main]
   pull_request:
-    branches: [main, jetblack-slim]
+    branches: [main, playstore-clean, jetblack-slim]
 
 permissions:
   contents: read
@@ -14,6 +14,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID }}
+      ADMOB_INTERSTITIAL_ID: ${{ vars.ADMOB_INTERSTITIAL_ID }}
+      ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID }}
       MY_PRIVACY_URL: ${{ vars.MY_PRIVACY_URL }}
       GRADLE_OPTS: >-
         -Dorg.gradle.internal.repository.max.retries=6
@@ -109,8 +113,9 @@ jobs:
         run: |
           python3 - <<'PYTHON'
           import subprocess
-          token = 'ca-app-' + 'pub'
-          result = subprocess.run(['git', 'grep', '-ilF', token, 'HEAD', '--'], capture_output=True)
+          token = 'ca-app-' + 'pub-'
+          import re
+          result = subprocess.run(['git', 'grep', '-ilE', re.escape(token) + '[0-9]{16}', 'HEAD', '--'], capture_output=True)
           if result.returncode != 1:
               raise SystemExit('Publisher ID scan failed or found matches')
           print('Tracked publisher ID matches: 0')
@@ -126,6 +131,16 @@ jobs:
             [[ "$MY_PRIVACY_URL" =~ ^https://[^/[:space:]]+(/[^[:space:]]*)?$ ]]
             args+=("--dart-define=MY_PRIVACY_URL=$MY_PRIVACY_URL")
           fi
+          if [[ -n "$ADMOB_APP_ID$ADMOB_BANNER_ID$ADMOB_INTERSTITIAL_ID$ADMOB_REWARDED_ID" ]]; then
+            prefix=ca-app-
+            prefix+=pub
+            [[ "$ADMOB_APP_ID" =~ ^${prefix}-[0-9]{16}~[0-9]{10}$ ]] || { echo "::error::Set a valid ADMOB_APP_ID"; exit 1; }
+            args+=(--dart-define=ADMOB_ENABLED=true)
+            for name in ADMOB_BANNER_ID ADMOB_INTERSTITIAL_ID ADMOB_REWARDED_ID; do
+              [[ "${!name}" =~ ^${prefix}-[0-9]{16}/[0-9]{10}$ ]] || { echo "::error::Set a valid $name"; exit 1; }
+              args+=("--dart-define=$name=${!name}")
+            done
+          fi
           flutter build appbundle --release --obfuscate --split-debug-info=build/symbols "${args[@]}"
           test -s build/app/outputs/bundle/release/app-release.aab
       - name: Verify merged release manifest and bundle
@@ -134,6 +149,7 @@ jobs:
           from pathlib import Path
           from xml.etree import ElementTree as ET
           from zipfile import ZipFile
+          import os
           import re
           root = Path('build/app/intermediates')
           manifests = [p for p in root.rglob('AndroidManifest.xml')
@@ -147,7 +163,15 @@ jobs:
               target = int(doc.find('uses-sdk').get(android + 'targetSdkVersion'))
               assert target >= 36, target
               names = {node.get(android+'name', '') for node in doc.iter()}
-              assert not any('AD_ID' in name or 'com.google.android.gms.ads' in name for name in names)
+              assert not any('AD_ID' in name for name in names)
+              app = doc.find('application')
+              if app is not None and app.get(android + 'name'):
+                  ids = [x.get(android+'value') for x in app.findall('meta-data')
+                         if x.get(android+'name') == 'com.google.android.gms.ads.APPLICATION_ID']
+                  app_id = os.environ.get('ADMOB_APP_ID')
+                  assert ids == ([app_id] if app_id else []), path
+                  has_provider = 'com.google.android.gms.ads.MobileAdsInitProvider' in names
+                  assert has_provider == bool(app_id), path
               print(path, 'targetSdk', target, 'AD_ID absent')
           with ZipFile('build/app/outputs/bundle/release/app-release.aab') as bundle:
               assert not any(re.match(r'META-INF/.*[.](RSA|DSA|EC)$', x, re.I) for x in bundle.namelist())
@@ -160,7 +184,7 @@ jobs:
           path: build/symbols/
           if-no-files-found: error
       - name: Sign with Play upload key
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/admob-own-ids'))
         env:
           KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -181,7 +205,7 @@ jobs:
           jarsigner -verify -strict -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD game-release.aab upload
           stat -c '%n %s bytes' game-release.aab
       - uses: actions/upload-artifact@v6
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/admob-own-ids'))
         with:
           name: play-signed-aab
           path: game-release.aab

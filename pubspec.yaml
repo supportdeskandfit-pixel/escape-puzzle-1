@@ -14,6 +14,8 @@ dependencies:
   flame: ^1.18.0
   flame_audio: ^2.10.0
 
+  google_mobile_ads: ^5.1.0
+
   # State Management
   provider: ^6.1.2
 

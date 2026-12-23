@@ -10,6 +10,8 @@ import '../../data/repositories/progress_repository.dart';
 import '../../data/repositories/level_repository.dart';
 import '../../data/models/level.dart';
 import '../../widgets/maze_background.dart';
+import '../../widgets/unified_banner_ad.dart';
+import '../../ads/ad_manager.dart';
 import '../../core/audio_manager.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -306,6 +308,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               _buildBigPlayButton(context, progress),
 
               const Spacer(flex: 3),
+              if (context.watch<AdManager>().canShowAds)
+                const Center(child: UnifiedBannerAd()),
             ],
           ),
         ),

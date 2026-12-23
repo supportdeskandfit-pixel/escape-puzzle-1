@@ -59,14 +59,16 @@ void main() async {
     debugPrint('LevelRepository init error: $e');
   }
 
+  final ads = AdManager();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => progressRepo),
         Provider<LevelRepository>(create: (_) => levelRepo),
-        Provider<AdManager>(create: (_) => const AdManager()),
+        ChangeNotifierProvider.value(value: ads),
       ],
       child: const ArrowPuzzleApp(),
     ),
   );
+  WidgetsBinding.instance.addPostFrameCallback((_) => ads.initialize());
 }
