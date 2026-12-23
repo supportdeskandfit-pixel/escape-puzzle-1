@@ -10,45 +10,45 @@ class AppColors {
   }
 
   // Brand
-  static Color get primary => isDark ? const Color(0xFF829079) : const Color(0xFF5E6B56);      // Dark forest green / lighter sage in dark mode for contrast
-  static Color get primaryLight => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF829079);
-  static Color get primaryDark => isDark ? const Color(0xFF3C4636) : const Color(0xFF3C4636);
-  static Color get accent => isDark ? const Color(0xFF829079) : const Color(0xFF5E6B56);
-  static Color get accentGold => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF8B9B82);   // Sagey gold
-  static Color get accentGreen => isDark ? const Color(0xFF829079) : const Color(0xFF5E6B56);
-  static Color get accentOrange => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF829079);
+  static Color get primary => isDark ? const Color(0xFF8B79ED) : const Color(0xFF6C5CE7);      // Electric violet / light violet
+  static Color get primaryLight => isDark ? const Color(0xFFA89BF2) : const Color(0xFF8B79ED);
+  static Color get primaryDark => isDark ? const Color(0xFF5445C7) : const Color(0xFF18181B);
+  static Color get accent => isDark ? const Color(0xFF8B79ED) : const Color(0xFF6C5CE7);
+  static Color get accentGold => isDark ? const Color(0xFFFFD544) : const Color(0xFFF59E0B);   // Gold
+  static Color get accentGreen => isDark ? const Color(0xFF8B79ED) : const Color(0xFF6C5CE7);
+  static Color get accentOrange => isDark ? const Color(0xFFFFD544) : const Color(0xFFF59E0B);
 
   // Backgrounds
-  static Color get background => isDark ? const Color(0xFF1E231C) : const Color(0xFFF2EFEA);   // Warm cream / Deep earthy dark green-gray
-  static Color get surface => isDark ? const Color(0xFF2A3027) : const Color(0xFFFFFFFF);      // Card surface / slate/sage dark card
-  static Color get surfaceLight => isDark ? const Color(0xFF3D473A) : const Color(0xFFA8B5A2); // Sage green border/detail
-  static Color get gridBg => isDark ? const Color(0xFF1E231C) : const Color(0xFFF2EFEA);       // Grid background
+  static Color get background => isDark ? const Color(0xFF0E0E12) : const Color(0xFFF7F8F6);   // Porcelain / obsidian
+  static Color get surface => isDark ? const Color(0xFF1A1A22) : const Color(0xFFFFFFFF);      // Light / dark card
+  static Color get surfaceLight => isDark ? const Color(0xFF272733) : const Color(0xFFE4E2F5); // Violet border/detail
+  static Color get gridBg => isDark ? const Color(0xFF0E0E12) : const Color(0xFFF7F8F6);       // Grid background
 
-  // Arrow direction colors — solid dark green for maximum legibility in light, clean cream/sage in dark
-  static Color get arrowUp    => isDark ? const Color(0xFFECF0EB) : const Color(0xFF3C4636);
-  static Color get arrowDown  => isDark ? const Color(0xFFECF0EB) : const Color(0xFF3C4636);
-  static Color get arrowLeft  => isDark ? const Color(0xFFECF0EB) : const Color(0xFF3C4636);
-  static Color get arrowRight => isDark ? const Color(0xFFECF0EB) : const Color(0xFF3C4636);
+  // Arrow direction colors — ink in light mode, off-white in dark mode
+  static Color get arrowUp    => isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B);
+  static Color get arrowDown  => isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B);
+  static Color get arrowLeft  => isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B);
+  static Color get arrowRight => isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B);
 
   // Difficulty colors
-  static Color get easy => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF829079);
-  static Color get medium => isDark ? const Color(0xFF96A390) : const Color(0xFF708066);
-  static Color get hard => isDark ? const Color(0xFF829079) : const Color(0xFF5E6B56);
-  static Color get expert => isDark ? const Color(0xFF6F7C66) : const Color(0xFF4C5745);
-  static Color get master => isDark ? const Color(0xFF5E6B56) : const Color(0xFF3C4636);
+  static Color get easy => isDark ? const Color(0xFFA89BF2) : const Color(0xFF8B79ED);
+  static Color get medium => isDark ? const Color(0xFF9B8BF0) : const Color(0xFF7C6CEB);
+  static Color get hard => isDark ? const Color(0xFF8B79ED) : const Color(0xFF6C5CE7);
+  static Color get expert => isDark ? const Color(0xFF6C5CE7) : const Color(0xFF5445C7);
+  static Color get master => isDark ? const Color(0xFF5445C7) : const Color(0xFF18181B);
 
   // Text
-  static Color get textPrimary => isDark ? const Color(0xFFECF0EB) : const Color(0xFF3C4636);
-  static Color get textSecondary => isDark ? const Color(0xFFBDC7B9) : const Color(0xFF5E6B56);
-  static Color get textMuted => isDark ? const Color(0xFF8A9885) : const Color(0xFF829079);
+  static Color get textPrimary => isDark ? const Color(0xFFF4F4F5) : const Color(0xFF18181B);
+  static Color get textSecondary => isDark ? const Color(0xFFA1A1AA) : const Color(0xFF52525B);
+  static Color get textMuted => isDark ? const Color(0xFF71717A) : const Color(0xFF71717A);
 
   // UI Elements
-  static Color get heartRed => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF5E6B56);
-  static Color get heartEmpty => isDark ? const Color(0xFF3D473A) : const Color(0xFFD3CFC9);
-  static Color get streakFire => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF5E6B56);
-  static Color get coinGold => isDark ? const Color(0xFFF1C40F) : const Color(0xFF829079);
-  static Color get starYellow => isDark ? const Color(0xFFA8B5A2) : const Color(0xFF5E6B56);
-  static Color get borderGlow => isDark ? const Color(0xFF829079) : const Color(0xFF5E6B56);
+  static Color get heartRed => isDark ? const Color(0xFFFF4757) : const Color(0xFFE11D48);
+  static Color get heartEmpty => isDark ? const Color(0xFF272733) : const Color(0xFFD4D4D8);
+  static Color get streakFire => isDark ? const Color(0xFFFFD544) : const Color(0xFFF59E0B);
+  static Color get coinGold => isDark ? const Color(0xFFFFD544) : const Color(0xFFF59E0B);
+  static Color get starYellow => isDark ? const Color(0xFFFFD544) : const Color(0xFFF59E0B);
+  static Color get borderGlow => isDark ? const Color(0xFF8B79ED) : const Color(0xFF6C5CE7);
 
   // ── Theme-aware Arrow Pair / Group Colors (12 Maximally Distant, Unconfusable Colors) ───
   // Ordered around the color wheel with max hue separation so pairs 0..N receive zero-confusion colors:
@@ -93,40 +93,40 @@ class AppColors {
   // Gradients
   static LinearGradient get primaryGradient => LinearGradient(
     colors: isDark 
-      ? [const Color(0xFF4C5745), const Color(0xFF5E6B56)]
-      : [const Color(0xFF5E6B56), const Color(0xFF7A8972)],
+      ? [const Color(0xFF6C5CE7), const Color(0xFF8B79ED)]
+      : [const Color(0xFF6C5CE7), const Color(0xFF8B79ED)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get secondaryGradient => LinearGradient(
     colors: isDark
-      ? [const Color(0xFF3D473A), const Color(0xFF4C5745)]
-      : [const Color(0xFFA8B5A2), const Color(0xFFC0CDC0)],
+      ? [const Color(0xFF272733), const Color(0xFF363646)]
+      : [const Color(0xFFE4E2F5), const Color(0xFFD1CCF0)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get bgGradient => LinearGradient(
     colors: isDark
-      ? [const Color(0xFF1E231C), const Color(0xFF141912)]
-      : [const Color(0xFFF2EFEA), const Color(0xFFE2DFDA)],
+      ? [const Color(0xFF0E0E12), const Color(0xFF07070A)]
+      : [const Color(0xFFF7F8F6), const Color(0xFFECEEF2)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static LinearGradient get successGradient => LinearGradient(
     colors: isDark
-      ? [const Color(0xFF3D473A), const Color(0xFF4C5745)]
-      : [const Color(0xFF5E6B56), const Color(0xFF708066)],
+      ? [const Color(0xFF10B981), const Color(0xFF059669)]
+      : [const Color(0xFF10B981), const Color(0xFF059669)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static LinearGradient get dangerGradient => LinearGradient(
     colors: isDark
-      ? [const Color(0xFF6B3E36), const Color(0xFF82524A)]
-      : [const Color(0xFF8B5E56), const Color(0xFFA27870)],
+      ? [const Color(0xFFEF4444), const Color(0xFFB91C1C)]
+      : [const Color(0xFFEF4444), const Color(0xFFDC2626)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

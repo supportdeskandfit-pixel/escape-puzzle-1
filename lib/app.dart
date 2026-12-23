@@ -38,24 +38,24 @@ class ArrowPuzzleApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
+          seedColor: const Color(0xFF6C5CE7),
           brightness: Brightness.light,
         ),
         textTheme: GoogleFonts.nunitoTextTheme(
           ThemeData.light().textTheme,
         ),
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: const Color(0xFFF7F8F6),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.primary,
+          seedColor: const Color(0xFF8B79ED),
           brightness: Brightness.dark,
         ),
         textTheme: GoogleFonts.nunitoTextTheme(
           ThemeData.dark().textTheme,
         ),
-        scaffoldBackgroundColor: AppColors.background,
+        scaffoldBackgroundColor: const Color(0xFF0E0E12),
       ),
       initialRoute: '/splash',
       routes: {

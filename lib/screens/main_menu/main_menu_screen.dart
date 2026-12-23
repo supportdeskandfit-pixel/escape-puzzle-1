@@ -375,8 +375,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             final isDark = AppColors.isDark;
 
             if (!isUnlocked) {
-              bubbleColor = isDark ? const Color(0xFF2A3027) : const Color(0xFFD3CFC9); // Dark green-gray vs Grey
-              textColor = isDark ? const Color(0xFF5E6B56) : const Color(0xFF8B7365).withValues(alpha: 0.5);
+              bubbleColor = isDark ? const Color(0xFF1A1A22) : const Color(0xFFE4E4E7); // Obsidian vs light gray
+              textColor = isDark ? const Color(0xFF71717A) : const Color(0xFF52525B).withValues(alpha: 0.5);
             } else if (type == LevelType.god) {
               bubbleColor = const Color(0xFFB33939); // Red for God levels
               textColor = Colors.white;
@@ -385,11 +385,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               textColor = Colors.white;
             } else {
               bubbleColor = isCurrent 
-                  ? (isDark ? const Color(0xFFD48A55) : const Color(0xFFC08255)) 
-                  : (isDark ? const Color(0xFF3D473A) : const Color(0xFFE6DCC8));
+                  ? (isDark ? const Color(0xFFFFD544) : const Color(0xFF6C5CE7)) 
+                  : (isDark ? const Color(0xFF272733) : const Color(0xFFECEAF6));
               textColor = isCurrent 
                   ? Colors.white 
-                  : (isDark ? const Color(0xFFECF0EB) : const Color(0xFF8B7365));
+                  : (isDark ? const Color(0xFFF4F4F5) : const Color(0xFF52525B));
             }
 
             return Container(
@@ -406,7 +406,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           height: 4,
                           color: lvl == 1
                               ? Colors.transparent
-                              : (isDark ? const Color(0xFF2A3027) : const Color(0xFFE5DEC9)),
+                              : (isDark ? const Color(0xFF1A1A22) : const Color(0xFFDDD9F2)),
                         ),
                       ),
                       SizedBox(width: size),
@@ -415,7 +415,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                           height: 4,
                           color: lvl == totalLevels
                               ? Colors.transparent
-                              : (isDark ? const Color(0xFF2A3027) : const Color(0xFFE5DEC9)),
+                              : (isDark ? const Color(0xFF1A1A22) : const Color(0xFFDDD9F2)),
                         ),
                       ),
                     ],
