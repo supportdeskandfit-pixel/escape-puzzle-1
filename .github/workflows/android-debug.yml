@@ -2,6 +2,9 @@ name: Android debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android-debug.yml']
 
 permissions:
   contents: read
@@ -54,6 +57,17 @@ jobs:
                           repo.url.toString().replaceFirst('/+$', '') == url.replaceFirst('/+$', '')
                   }
               }
+              // Resolve the Kotlin DSL marker and implementation before Central mirrors.
+              if (plugins && !repos.findByName('KotlinDslPortal')) {
+                  repos.maven { repo ->
+                      repo.name = 'KotlinDslPortal'
+                      repo.url = URI.create('https://plugins.gradle.org/m2/')
+                      repo.content {
+                          includeGroup('org.gradle.kotlin.kotlin-dsl')
+                          includeModule('org.gradle.kotlin', 'gradle-kotlin-dsl-plugins')
+                      }
+                  }
+              }
               // Seed empty handlers before build scripts append their own repositories.
               if (!containsUrl('https://dl.google.com/dl/android/maven2/')) {
                   repos.google()
@@ -99,7 +113,7 @@ jobs:
             args+=(--dart-define=FIREBASE_CONFIGURED=true)
           fi
           for attempt in 1 2 3; do
-            if flutter build apk --debug "${args[@]}"; then
+            if flutter build apk --debug --no-pub "${args[@]}"; then
               exit 0
             else
               status=$?
@@ -114,5 +128,5 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: escape-puzzle-debug-apk
-          path: build/app/outputs/apk/debug/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
