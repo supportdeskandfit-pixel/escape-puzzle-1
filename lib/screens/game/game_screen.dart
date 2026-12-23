@@ -2526,19 +2526,19 @@ class _LevelLoadingScreenState extends State<_LevelLoadingScreen>
                     children: [
                       ArrowLine(
                           direction: ArrowDirection.left,
-                          color: AppColors.arrowLeft,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Left'),
                           size: 48,
                           strokeWidth: 5.5),
                       const SizedBox(width: 8),
                       ArrowLine(
                           direction: ArrowDirection.up,
-                          color: AppColors.arrowUp,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Up'),
                           size: 48,
                           strokeWidth: 5.5),
                       const SizedBox(width: 8),
                       ArrowLine(
                           direction: ArrowDirection.right,
-                          color: AppColors.arrowRight,
+                          color: AppColors.arrowColor(widget.levelNumber, 'loading-Right'),
                           size: 48,
                           strokeWidth: 5.5),
                     ],

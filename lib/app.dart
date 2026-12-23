@@ -25,15 +25,21 @@ class ArrowPuzzleApp extends StatelessWidget {
         (themeMode == ThemeMode.system && systemBrightness == Brightness.dark);
     AppColors.updateTheme(isDark);
 
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+    final bars = SystemUiOverlayStyle(
       statusBarColor: isDark ? Colors.black : Colors.transparent,
-      systemNavigationBarColor: isDark ? Colors.black : Colors.transparent,
+      systemNavigationBarColor: AppColors.bgGradient.colors.last,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarContrastEnforced: false,
       systemNavigationBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-    ));
+    );
 
     return MaterialApp(
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: bars,
+        child: child!,
+      ),
       title: 'Arrow Escape',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,

@@ -76,14 +76,12 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     return true;
   }
 
-  // Group colors for colorLock / colorKey pairs are retrieved dynamically from AppColors.getGroupColor
-
-
+  // Cache the level-specific index, never a theme-specific Paint or Color.
   final int? groupRank;
-  late final Color _neonColor = arrowModel.colorGroup == null
-      ? AppColors.arrowColor(gameState.level.levelNumber, arrowModel.id)
-      : AppColors.getGroupColor(arrowModel.colorGroup!,
-          level: gameState.level.levelNumber, rank: groupRank);
+  late final int _paletteIndex = arrowModel.colorGroup == null
+      ? AppColors.arrowIndex(gameState.level.levelNumber, arrowModel.id)
+      : AppColors.groupIndex(
+          gameState.level.levelNumber, groupRank ?? arrowModel.colorGroup!);
 
   ArrowComponent({
     this.groupRank,
@@ -584,14 +582,14 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
         tailPx,
         sw * 0.70,
         Paint()
-          ..color = AppColors.isDark ? mainColor : Colors.white
+          ..color = mainColor
           ..style = PaintingStyle.fill,
       );
       canvas.drawCircle(
         tailPx,
         sw * 0.45,
         Paint()
-          ..color = AppColors.isDark ? AppColors.gridBg : mainColor
+          ..color = AppColors.gridBg
           ..style = PaintingStyle.fill,
       );
     }
@@ -732,13 +730,9 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
 
   Color _color() {
     if (arrowModel.state == ArrowState.blocked || _isBlockedAnimating) {
-      return AppColors.isDark ? Colors.white : const Color(0xFFE11D48);
+      return AppColors.blockedArrow;
     }
-    if (AppColors.isDark) return _neonColor;
-    if (arrowModel.colorGroup != null) {
-      return AppColors.getGroupColor(arrowModel.colorGroup!);
-    }
-    return AppColors.arrowUp;
+    return AppColors.arrowPalette[_paletteIndex];
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

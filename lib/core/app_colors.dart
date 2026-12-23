@@ -50,21 +50,14 @@ class AppColors {
   static Color get starYellow => isDark ? const Color(0xFFFFF01F) : const Color(0xFFF59E0B);
   static Color get borderGlow => isDark ? electric : const Color(0xFF6C5CE7);
 
-  // Arrow pairs use matching indices across light and dark themes.
-  static const List<Color> _groupColorsLight = [
-    Color(0xFFE11D48), // 0
-    Color(0xFF2563EB), // 1
-    Color(0xFF059669), // 2
-    Color(0xFF7C3AED), // 3
-    Color(0xFFEA580C), // 4
-    Color(0xFF0891B2), // 5
-    Color(0xFFDB2777), // 6
-    Color(0xFFD97706), // 7
-    Color(0xFF65A30D), // 8
-    Color(0xFF0D9488), // 9
-    Color(0xFF4F46E5), // 10
-    Color(0xFF9333EA), // 11
+  // Same hue order as neon. Only the shade changes with the theme.
+  static const lightArrows = [
+    Color(0xFF00A81C), Color(0xFF0A6CFF), Color(0xFFF5142E),
+    Color(0xFFE800C8), Color(0xFF9D00E6), Color(0xFFF25C00),
+    Color(0xFFD9A300),
   ];
+  static List<Color> get arrowPalette => isDark ? neon : lightArrows;
+  static Color get blockedArrow => isDark ? Colors.white : const Color(0xFF111111);
 
   static const black = Color(0xFF000000);
   static const card = Color(0xFF0D0D0D);
@@ -88,8 +81,10 @@ class AppColors {
     return h ^ (h >> 13);
   }
 
+  static int arrowIndex(int level, String id) => _hash(level, id) % neon.length;
+
   static Color arrowColor(int level, String id) =>
-      neon[_hash(level, id) % neon.length];
+      arrowPalette[arrowIndex(level, id)];
 
   // Rank the original groups once, including sparse IDs. A nonzero stride
   // modulo seven gives a permutation, even when some arrows have exited.
@@ -98,12 +93,14 @@ class AppColors {
     return {for (var i = 0; i < ids.length; i++) ids[i]: i};
   }
 
-  static Color getGroupColor(int groupIndex, {int level = 0, int? rank}) {
-    if (!isDark) return _groupColorsLight[groupIndex % _groupColorsLight.length];
+  static int groupIndex(int level, int rank) {
     final offset = _hash(level, 'offset') % neon.length;
     final stride = 1 + _hash(level, 'stride') % (neon.length - 1);
-    return neon[(offset + stride * (rank ?? groupIndex)) % neon.length];
+    return (offset + stride * rank) % neon.length;
   }
+
+  static Color getGroupColor(int group, {int level = 0, int? rank}) =>
+      arrowPalette[groupIndex(level, rank ?? group)];
 
   // Gradients
   static LinearGradient get primaryGradient => LinearGradient(

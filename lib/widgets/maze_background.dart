@@ -71,19 +71,12 @@ class MazeBackgroundPainter extends CustomPainter {
 
     // A clean density of 15 non-overlapping paths
     final int numArrows = 15;
-    final colors = [
-      AppColors.accentGold,
-      AppColors.accentOrange,
-      AppColors.accentGreen,
-      AppColors.textSecondary,
-    ];
-
     // Pre-generate all paths first so we know which cells are occupied
     final List<_GeneratedPath> generatedPaths = [];
 
     for (int i = 0; i < numArrows; i++) {
-      final lightColor = colors[rng.nextInt(colors.length)];
-      final color = AppColors.isDark ? AppColors.arrowColor(0, 'splash-$i') : lightColor;
+      rng.nextInt(4); // Preserve the existing seeded path layout.
+      final color = AppColors.arrowColor(0, 'splash-$i');
       final strokeWidth = 3.5 + rng.nextDouble() * 2.0;
 
       // Find an unoccupied starting cell for this path
