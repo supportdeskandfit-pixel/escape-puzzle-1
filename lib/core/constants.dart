@@ -1,5 +1,3 @@
-import 'ad_secrets.dart';
-
 // Core game constants
 class AppConstants {
   AppConstants._();
@@ -22,19 +20,6 @@ class AppConstants {
   // Special level cadence
   static const int bossLevelEvery = 3; // Every 3rd level is BOSS
   static const int godLevelEvery = 5; // Every 5th level is GOD (overrides boss)
-
-  // Ads
-  static const String admobAppIdAndroid = AdSecrets.admobAppIdAndroid;
-  static const String admobBannerUnitId = AdSecrets.admobBannerUnitId;
-  static const String admobInterstitialUnitId =
-      AdSecrets.admobInterstitialUnitId;
-  static const String admobRewardedUnitId = AdSecrets.admobRewardedUnitId;
-
-
-  // Ad Network Feature Toggles
-  static const bool enableAdMob = true;
-
-  static const int interstitialEveryNLevels = 4;
 
   // Animation durations
   static const Duration arrowSlideDuration = Duration(milliseconds: 220);

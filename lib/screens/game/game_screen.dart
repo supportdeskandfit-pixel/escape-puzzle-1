@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flame/game.dart' hide Matrix4;
 import 'package:provider/provider.dart';
-import '../../widgets/unified_banner_ad.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:confetti/confetti.dart';
@@ -15,7 +14,6 @@ import '../../data/models/arrow.dart';
 import '../../data/models/level.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../data/repositories/level_repository.dart';
-import '../../ads/ad_manager.dart';
 import '../../game/arrow_puzzle_game.dart';
 import '../../game/game_state.dart';
 import '../../widgets/lives_bar.dart';
@@ -168,7 +166,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
 
     final progress = context.read<ProgressRepository>();
-    final adManager = context.read<AdManager>();
     final stars = ProgressRepository.calculateStars(
         _gameState!.livesLost, _level.totalArrows, _gameState!.movesUsed);
     final score =
@@ -183,9 +180,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       completed: true,
       completedAt: DateTime.now(),
     ));
-
-    final levelType = AppConstants.levelTypeFor(_level.levelNumber);
-    adManager.onLevelComplete(_level.levelNumber, levelType.isSpecial);
 
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) {
@@ -254,20 +248,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<void> _handleRestart() async {
-    final totalArrows = _level.arrows.length;
-    final activeArrows =
-        _gameState?.arrows.where((a) => a.state != ArrowState.sliding).length ??
-            totalArrows;
-    final clearedArrows = totalArrows - activeArrows;
-    final progressVal =
-        totalArrows > 0 ? (clearedArrows / totalArrows).clamp(0.0, 1.0) : 0.0;
-
-    if (progressVal >= 0.8) {
-      final adManager = context.read<AdManager>();
-      await adManager.showInterstitial();
-    }
-
+  void _handleRestart() {
     if (mounted) {
       setState(() {
         _showingGameOver = false;
@@ -313,23 +294,13 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   }
 
   void _handleDoubleCoins() {
-    final adManager = context.read<AdManager>();
-    Navigator.pop(context);
-    bool rewarded = false;
-    adManager.showRewardedWithLoader(
-      context,
-      onRewarded: () {
-        rewarded = true;
-        context.read<ProgressRepository>().addCoins(AppConstants.baseScore +
-            (_lives * AppConstants.bonusPerRemainingLife));
-        _handleNextLevel();
-      },
-      onDismissed: () {
-        if (!rewarded) {
-          _handleNextLevel();
-        }
-      },
-    );
+    context.read<ProgressRepository>().addCoins(AppConstants.baseScore +
+        (_lives * AppConstants.bonusPerRemainingLife));
+    if (_level.levelNumber == 500) {
+      _handleMenu();
+    } else {
+      _handleNextLevel();
+    }
   }
 
   Future<void> _showLevelCompleteDialog(int stars, int score) async {
@@ -442,67 +413,36 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _GameOverDialog(
-        level: _level,
-        isTimeout: _isTimeoutState,
-        continueTime: continueTime,
-        onContinue: () {
-          // Watch rewarded ad to restore 1 life or add extra time
-          final adManager = context.read<AdManager>();
-          Navigator.pop(context);
-          bool rewarded = false;
-          adManager.showRewardedWithLoader(
-            context,
-            onRewarded: () {
-              rewarded = true;
-              if (!mounted) return;
-              setState(() {
-                _showingGameOver = false;
-                if (_isTimeoutState) {
-                  _timeRemaining = continueTime; // Add dynamic extra time
-                  _isTimeoutState = false;
-                  _gameState!.resumeFromTimeout();
-                  _startLevelTimer();
-                } else {
-                  _gameState!.restoreLife();
-                  _lives = _gameState!.lives;
-                }
-              });
-            },
-            onDismissed: () {
-              if (!rewarded && mounted) {
-                _showingGameOver = false;
-                _showGameOverDialog(); // Re-open game over dialog so player can try again or restart
-                ScaffoldMessenger.of(context).clearSnackBars();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Ad not completed. Try watching again or restart.',
-                      style: GoogleFonts.nunito(
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    backgroundColor: AppColors.warning,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    duration: const Duration(seconds: 2),
-                  ),
-                );
+      builder: (_) => PopScope(
+        canPop: false,
+        child: _GameOverDialog(
+          level: _level,
+          isTimeout: _isTimeoutState,
+          continueTime: continueTime,
+          onContinue: () {
+            Navigator.pop(context);
+            setState(() {
+              _showingGameOver = false;
+              if (_isTimeoutState) {
+                _timeRemaining = continueTime;
+                _isTimeoutState = false;
+                _gameState!.resumeFromTimeout();
+                _startLevelTimer();
+              } else {
+                _gameState!.restoreLife();
+                _lives = _gameState!.lives;
               }
-            },
-          );
-        },
-        onRestart: () {
-          Navigator.pop(context);
-          _handleRestart();
-        },
-        onMenu: () {
-          Navigator.pop(context);
-          Navigator.pushReplacementNamed(context, '/menu');
-        },
+            });
+          },
+          onRestart: () {
+            Navigator.pop(context);
+            _handleRestart();
+          },
+          onMenu: () {
+            Navigator.pop(context);
+            Navigator.pushReplacementNamed(context, '/menu');
+          },
+        ),
       ),
     );
   }
@@ -770,16 +710,6 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                       ],
                     );
                   },
-                ),
-              ),
-
-              // ── Banner Ad (centered and sized to avoid layout warnings) ──
-              Container(
-                alignment: Alignment.center,
-                width: double.infinity,
-                height: 50,
-                child: const UnifiedBannerAd(
-                  admobUnitId: AppConstants.admobBannerUnitId,
                 ),
               ),
             ],
@@ -1672,9 +1602,6 @@ class _LevelCompleteDialog extends StatelessWidget {
     required this.onDoubleCoins,
   });
 
-  bool get _showAds =>
-      AppConstants.enableAdMob;
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -1820,18 +1747,15 @@ class _LevelCompleteDialog extends StatelessWidget {
               const SizedBox(height: 10),
             ],
 
-            // Double coins (rewarded ad)
-            if (_showAds) ...[
-              _DialogButton(
-                label: 'Double Coins',
-                icon: LucideIcons.clapperboard,
-                gradient: AppColors.secondaryGradient,
-                textColor: AppColors.textPrimary,
-                iconColor: AppColors.textPrimary,
-                onTap: onDoubleCoins,
-              ),
-              const SizedBox(height: 10),
-            ],
+            _DialogButton(
+              label: 'Double Coins',
+              icon: LucideIcons.coins,
+              gradient: AppColors.secondaryGradient,
+              textColor: AppColors.textPrimary,
+              iconColor: AppColors.textPrimary,
+              onTap: onDoubleCoins,
+            ),
+            const SizedBox(height: 10),
 
             TextButton(
               onPressed: () {
@@ -1867,9 +1791,6 @@ class _GameOverDialog extends StatelessWidget {
     required this.onMenu,
   });
 
-  bool get _showAds =>
-      AppConstants.enableAdMob;
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -1901,25 +1822,15 @@ class _GameOverDialog extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     color: AppColors.textPrimary)),
             const SizedBox(height: 20),
-            // Continue with ad
-            if (_showAds) ...[
-              Text(
-                  isTimeout
-                      ? 'Watch an ad to get +$continueTime seconds and continue'
-                      : 'Watch an ad to get 1 more life and continue',
-                  style: GoogleFonts.nunito(
-                      fontSize: 13, color: AppColors.textSecondary)),
-              const SizedBox(height: 28),
-              _DialogButton(
-                label: isTimeout
-                    ? 'Get +$continueTime Seconds & Continue'
-                    : 'Get 1 More Life & Continue',
-                icon: LucideIcons.clapperboard,
-                gradient: AppColors.successGradient,
-                onTap: onContinue,
-              ),
-              const SizedBox(height: 10),
-            ],
+            _DialogButton(
+              label: isTimeout
+                  ? 'Continue (+$continueTime seconds)'
+                  : 'Continue (+1 life)',
+              icon: isTimeout ? Icons.timer_outlined : Icons.favorite_rounded,
+              gradient: AppColors.successGradient,
+              onTap: onContinue,
+            ),
+            const SizedBox(height: 10),
 
             // Restart (all lives back)
             _DialogButton(

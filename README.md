@@ -71,7 +71,6 @@ Arrow Escape is a grid-based puzzle game where players slide arrows out of the g
 | Animations | Flutter Animate | ^4.5.0 |
 | Storage | Shared Preferences | ^2.3.2 |
 | Fonts | Google Fonts (Nunito) | ^6.2.1 |
-| Ads | Google Mobile Ads + Unity Ads | ^5.1.0 / ^0.4.0 |
 
 ---
 
@@ -202,7 +201,6 @@ flutter build web --release   # deploy build/web/ to any static host
 ```
 
 > [!IMPORTANT]
-> Disable ads before web builds: `enableAdMob = false`, `enableUnityAds = false` in `constants.dart`.
 
 ### Windows
 
@@ -226,47 +224,6 @@ flutter build windows --release
 
 ---
 
-## Monetization
-
-Ad priority waterfall: **AdMob → Unity Ads**. All off by default.
-
-### Toggles (`lib/core/constants.dart`)
-
-| Constant | Default | Purpose |
-|---|---|---|
-| `enableAdMob` | `true` | Google AdMob |
-| `enableUnityAds` | `false` | Unity Ads |
-
-### AdMob
-
-```dart
-static const String admobAppIdAndroid       = 'ca-app-pub-XXXXXXXXXX~XXXXXXXXXX';
-static const String admobBannerUnitId       = 'ca-app-pub-XXXXXXXXXX/XXXXXXXXXX';
-static const String admobInterstitialUnitId = 'ca-app-pub-XXXXXXXXXX/XXXXXXXXXX';
-static const String admobRewardedUnitId     = 'ca-app-pub-XXXXXXXXXX/XXXXXXXXXX';
-```
-
-Add to `android/app/src/main/AndroidManifest.xml`:
-```xml
-<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
-           android:value="ca-app-pub-XXXXXXXXXX~XXXXXXXXXX"/>
-```
-
-### Unity Ads
-
-```dart
-static const String unityGameId           = 'YOUR_UNITY_GAME_ID';
-static const String unityRewardedAdId     = 'Rewarded_Android';
-static const bool   unityTestMode         = false;
-```
-
-### Interstitial Frequency
-
-```dart
-static const int interstitialEveryNLevels = 4;
-```
-
----
 
 > This project is MIT licensed. If you fork or reuse significant portions, please give credit by linking back to this repository.
 

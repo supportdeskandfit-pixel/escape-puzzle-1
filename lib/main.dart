@@ -1,13 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'core/constants.dart';
 
 import 'app.dart';
 import 'data/repositories/progress_repository.dart';
@@ -17,38 +11,6 @@ import 'core/audio_manager.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Debug APKs can run without a Firebase project.
-  const firebaseConfigured = bool.fromEnvironment(
-    'FIREBASE_CONFIGURED',
-    defaultValue: !kDebugMode,
-  );
-  if (firebaseConfigured) {
-    try {
-      await Firebase.initializeApp();
-      FlutterError.onError = (FlutterErrorDetails details) {
-        FlutterError.presentError(details);
-        FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-      };
-      PlatformDispatcher.instance.onError = (error, stack) {
-        FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-        return true;
-      };
-    } catch (e) {
-      debugPrint('Firebase/Crashlytics init error: $e');
-
-      // Fallback handlers if Firebase is not yet configured or fails
-      FlutterError.onError = (FlutterErrorDetails details) {
-        FlutterError.presentError(details);
-        debugPrint('Flutter framework error: ${details.exception}');
-      };
-
-      PlatformDispatcher.instance.onError = (error, stack) {
-        debugPrint('Async platform error: $error');
-        return true;
-      };
-    }
-  }
 
   // 1. Initialize AudioManager safely
   try {
@@ -80,16 +42,7 @@ void main() async {
     debugPrint('System UI init error: $e');
   }
 
-  // 4. Init MobileAds safely
-  if (AppConstants.enableAdMob) {
-    try {
-      await MobileAds.instance.initialize();
-    } catch (e) {
-      debugPrint('MobileAds init error: $e');
-    }
-  }
-
-  // 5. Init SharedPreferences & Repositories safely
+  // 4. Init SharedPreferences & Repositories safely
   SharedPreferences? prefs;
   try {
     prefs = await SharedPreferences.getInstance();
@@ -106,20 +59,12 @@ void main() async {
     debugPrint('LevelRepository init error: $e');
   }
 
-  // 6. Init AdManager safely
-  final adManager = AdManager();
-  try {
-    adManager.initialize();
-  } catch (e) {
-    debugPrint('AdManager init error: $e');
-  }
-
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => progressRepo),
         Provider<LevelRepository>(create: (_) => levelRepo),
-        Provider<AdManager>(create: (_) => adManager),
+        Provider<AdManager>(create: (_) => const AdManager()),
       ],
       child: const ArrowPuzzleApp(),
     ),

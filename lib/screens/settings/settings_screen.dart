@@ -11,8 +11,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
-  static const String _privacyPolicyUrl =
-      'https://gxdevs.blogspot.com/2026/07/arrow-escape-privacy-policy.html';
+  static const _privacyPolicyUrl = String.fromEnvironment(
+    'MY_PRIVACY_URL',
+    defaultValue: '<MY_PRIVACY_URL>',
+  );
   static const String _playStoreUrl =
       'https://play.google.com/store/apps/details?id=${AppConstants.packageId}';
 
@@ -143,13 +145,14 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       Divider(color: AppColors.surfaceLight, height: 32),
-                      _SettingsTile(
-                        icon: Icons.privacy_tip_outlined,
-                        label: 'Privacy Policy',
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: AppColors.textSecondary),
-                        onTap: () => _launchUrl(_privacyPolicyUrl),
-                      ),
+                      if (_privacyPolicyUrl.startsWith('https://'))
+                        _SettingsTile(
+                          icon: Icons.privacy_tip_outlined,
+                          label: 'Privacy Policy',
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              color: AppColors.textSecondary),
+                          onTap: () => _launchUrl(_privacyPolicyUrl),
+                        ),
                       _SettingsTile(
                         icon: Icons.star_outline_rounded,
                         label: 'Rate the App',

@@ -1,19 +1,20 @@
-name: Android split release APK
+name: Play Store game bundle
 
 on:
   workflow_dispatch:
   push:
-    branches: [jetblack-slim]
+    branches: [playstore-clean, main]
   pull_request:
-    branches: [main]
+    branches: [main, jetblack-slim]
 
 permissions:
   contents: read
 
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
     env:
+      MY_PRIVACY_URL: ${{ vars.MY_PRIVACY_URL }}
       GRADLE_OPTS: >-
         -Dorg.gradle.internal.repository.max.retries=6
         -Dorg.gradle.internal.repository.initial.backoff=5000
@@ -104,42 +105,84 @@ jobs:
           GROOVY
       - name: Prepare Gradle wrapper
         run: chmod +x android/gradlew
-      - name: Prepare AdMob configuration
-        env:
-          AD_SECRETS_DART: ${{ secrets.AD_SECRETS_DART }}
+      - name: Check tracked files for publisher IDs
         run: |
-          target=lib/core/ad_secrets.dart
-          if [[ -n "$AD_SECRETS_DART" ]]; then
-            printf '%s\n' "$AD_SECRETS_DART" > "$target"
-            echo "Using CI ad configuration"
-          elif [[ ! -f "$target" ]]; then
-            cp lib/core/ad_secrets_example.dart "$target"
-            echo "Using example ad configuration"
-          else
-            echo "Using tracked test ad configuration"
-          fi
+          python3 - <<'PYTHON'
+          import subprocess
+          token = 'ca-app-' + 'pub'
+          result = subprocess.run(['git', 'grep', '-ilF', token, 'HEAD', '--'], capture_output=True)
+          if result.returncode != 1:
+              raise SystemExit('Publisher ID scan failed or found matches')
+          print('Tracked publisher ID matches: 0')
+          PYTHON
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test test/binary_codec_test.dart
       - run: flutter test test/neon_palette_test.dart
-      - name: Build release APKs
+      - name: Build unsigned release bundle for verification
         run: |
-          firebase=false
-          if [[ -f android/app/google-services.json ]]; then firebase=true; fi
-          flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols --dart-define=FIREBASE_CONFIGURED="$firebase"
-          stat -c '%n %s bytes' build/app/outputs/flutter-apk/app-*-release.apk
-      - uses: actions/upload-artifact@v6
-        with:
-          name: arm64-v8a
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v6
-        with:
-          name: armeabi-v7a
-          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          if-no-files-found: error
+          args=()
+          if [[ -n "$MY_PRIVACY_URL" ]]; then
+            [[ "$MY_PRIVACY_URL" =~ ^https://[^/[:space:]]+(/[^[:space:]]*)?$ ]]
+            args+=("--dart-define=MY_PRIVACY_URL=$MY_PRIVACY_URL")
+          fi
+          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols "${args[@]}"
+          test -s build/app/outputs/bundle/release/app-release.aab
+      - name: Verify merged release manifest and bundle
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          from zipfile import ZipFile
+          import re
+          root = Path('build/app/intermediates')
+          manifests = [p for p in root.rglob('AndroidManifest.xml')
+                       if any(x in p.parts for x in ('merged_manifests', 'merged_manifest', 'packaged_manifests'))
+                       and 'release' in p.parts]
+          assert manifests, 'Missing merged release manifest'
+          android = '{http://schemas.android.com/apk/res/android}'
+          for path in manifests:
+              doc = ET.parse(path).getroot()
+              assert doc.get('package') == 'com.arrowx.escape', path
+              target = int(doc.find('uses-sdk').get(android + 'targetSdkVersion'))
+              assert target >= 36, target
+              names = {node.get(android+'name', '') for node in doc.iter()}
+              assert not any('AD_ID' in name or 'com.google.android.gms.ads' in name for name in names)
+              print(path, 'targetSdk', target, 'AD_ID absent')
+          with ZipFile('build/app/outputs/bundle/release/app-release.aab') as bundle:
+              assert not any(re.match(r'META-INF/.*[.](RSA|DSA|EC)$', x, re.I) for x in bundle.namelist())
+              assert b'AD_ID' not in bundle.read('base/manifest/AndroidManifest.xml')
+              assert bundle.read('base/assets/flutter_assets/assets/levels.bin') == Path('assets/levels.bin').read_bytes()
+          PYTHON
       - uses: actions/upload-artifact@v6
         with:
           name: symbols
           path: build/symbols/
+          if-no-files-found: error
+      - name: Sign with Play upload key
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main')
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$KEY_B64" || -z "$KEY_PASSWORD" || -z "$MY_PRIVACY_URL" ]]; then
+            echo "::error::Set ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD and the MY_PRIVACY_URL Actions variable before signing."
+            exit 1
+          fi
+          umask 077
+          key=$(mktemp "$RUNNER_TEMP/upload.XXXXXXXX")
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEY_B64" | base64 --decode > "$key"
+          unset KEY_B64
+          keytool -list -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD -alias upload >/dev/null
+          jarsigner -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD -keypass:env KEY_PASSWORD \
+            -signedjar game-release.aab build/app/outputs/bundle/release/app-release.aab upload
+          jarsigner -verify -strict -keystore "$key" -storetype PKCS12 -storepass:env KEY_PASSWORD game-release.aab upload
+          stat -c '%n %s bytes' game-release.aab
+      - uses: actions/upload-artifact@v6
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/playstore-clean' || github.ref == 'refs/heads/main')
+        with:
+          name: play-signed-aab
+          path: game-release.aab
           if-no-files-found: error
