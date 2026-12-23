@@ -9,6 +9,13 @@ permissions:
 jobs:
   debug:
     runs-on: ubuntu-latest
+    env:
+      GRADLE_OPTS: >-
+        -Dorg.gradle.internal.repository.max.retries=6
+        -Dorg.gradle.internal.repository.initial.backoff=5000
+        -Dorg.gradle.internal.http.connectionTimeout=120000
+        -Dorg.gradle.internal.http.socketTimeout=120000
+        -Dorg.gradle.daemon=false
     steps:
       - uses: actions/checkout@v6
         with:
@@ -22,17 +29,88 @@ jobs:
           channel: stable
           flutter-version: '3.44.4'
           cache: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.pub-cache
+          key: ${{ runner.os }}-android-debug-3.44.4-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.yaml', 'pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-android-debug-3.44.4-
+      - name: Configure Gradle mirrors for all builds
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-mirror.gradle" <<'GROOVY'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+          import org.gradle.api.initialization.resolve.RepositoriesMode
+
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def configureRepos = { repos, boolean plugins ->
+              def containsUrl = { String url ->
+                  repos.any { repo ->
+                      repo instanceof MavenArtifactRepository &&
+                          repo.url.toString().replaceFirst('/+$', '') == url.replaceFirst('/+$', '')
+                  }
+              }
+              // Seed empty handlers before build scripts append their own repositories.
+              if (!containsUrl('https://dl.google.com/dl/android/maven2/')) {
+                  repos.google()
+              }
+              if (!containsUrl(mirrorUrl)) {
+                  repos.maven { repo -> repo.url = URI.create(mirrorUrl) }
+              }
+              if (!containsUrl('https://repo.maven.apache.org/maven2/')) {
+                  repos.mavenCentral()
+              }
+              if (plugins && !containsUrl('https://plugins.gradle.org/m2/')) {
+                  repos.gradlePluginPortal()
+              }
+          }
+
+          def configureSettingsRepos = { settings ->
+              configureRepos(settings.pluginManagement.repositories, true)
+              configureRepos(settings.dependencyResolutionManagement.repositories, false)
+          }
+
+          gradle.beforeSettings { settings ->
+              configureSettingsRepos(settings)
+          }
+          gradle.settingsEvaluated { settings ->
+              configureSettingsRepos(settings)
+              gradle.allprojects { p ->
+                  configureRepos(p.buildscript.repositories, true)
+                  if (settings.dependencyResolutionManagement.repositoriesMode.get() != RepositoriesMode.FAIL_ON_PROJECT_REPOS) {
+                      configureRepos(p.repositories, false)
+                  }
+              }
+          }
+          GROOVY
       - name: Prepare Gradle wrapper
         run: chmod +x android/gradlew
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build debug APK
+        shell: bash
         run: |
+          args=()
           if [[ -f android/app/google-services.json ]]; then
-            flutter build apk --debug --dart-define=FIREBASE_CONFIGURED=true
-          else
-            flutter build apk --debug
+            args+=(--dart-define=FIREBASE_CONFIGURED=true)
           fi
+          for attempt in 1 2 3; do
+            if flutter build apk --debug "${args[@]}"; then
+              exit 0
+            else
+              status=$?
+            fi
+            if (( attempt == 3 )); then
+              exit "$status"
+            fi
+            delay=$((30 * attempt))
+            echo "::warning::APK build attempt $attempt failed. Retrying in ${delay}s."
+            sleep "$delay"
+          done
       - uses: actions/upload-artifact@v6
         with:
           name: escape-puzzle-debug-apk
