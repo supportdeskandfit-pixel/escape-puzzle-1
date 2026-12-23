@@ -15,6 +15,24 @@ class AdManager extends ChangeNotifier {
   bool _disposed = false;
   bool _showingFullScreenAd = false;
   int _completedLevels = 0;
+  final _diagnostics = <String, String>{
+    'Consent': 'Waiting for app startup.',
+    'SDK': 'Waiting for consent.',
+    'Banner': 'Open the menu or a level to request a banner.',
+    'Interstitial': 'Waiting for SDK initialization.',
+    'Google test banner': 'Open Ad Diagnostics to request a sample.',
+  };
+  Map<String, String> get diagnostics => Map.unmodifiable(_diagnostics);
+
+  void recordDiagnostic(String item, String value) {
+    if (!kDebugMode || _diagnostics[item] == value || _disposed) return;
+    _diagnostics[item] = value;
+    // Banner widgets can start loading during the same frame as their parent.
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
   InterstitialAd? _interstitial;
   RewardedAd? _rewarded;
 
@@ -25,30 +43,44 @@ class AdManager extends ChangeNotifier {
   void initialize() {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
         !_configured || bannerId.isEmpty || _interstitialId.isEmpty) {
+      recordDiagnostic('SDK', 'AdMob configuration is missing or unsupported.');
       return;
     }
+    recordDiagnostic('Consent', 'Requesting consent status.');
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired((_) {
-        unawaited(_refreshConsent());
-      }),
-      (_) => unawaited(_refreshConsent()),
+      () => ConsentForm.loadAndShowConsentFormIfRequired(_refreshAfterForm),
+      _refreshAfterForm,
     );
   }
 
   void showPrivacyOptions() {
-    ConsentForm.showPrivacyOptionsForm((_) => unawaited(_refreshConsent()));
+    ConsentForm.showPrivacyOptionsForm(_refreshAfterForm);
   }
 
-  Future<void> _refreshConsent() async {
+  void _refreshAfterForm(FormError? error) {
+    unawaited(_refreshConsent(error));
+  }
+
+  Future<void> _refreshConsent(FormError? formError) async {
+    final information = ConsentInformation.instance;
     try {
-      final information = ConsentInformation.instance;
       _privacyOptionsRequired = await information.getPrivacyOptionsRequirementStatus() ==
           PrivacyOptionsRequirementStatus.required;
+    } catch (_) {
+      // A failure to read privacy options must not replace the consent check.
+    }
+    try {
       _canRequest = await information.canRequestAds();
+      final status = _canRequest ? 'Ad requests allowed.' : 'Ad requests blocked by consent status.';
+      recordDiagnostic('Consent', formError == null
+          ? status
+          : '$status UMP ${formError.errorCode}: ${formError.message}');
       if (_canRequest && !_initialized) {
+        recordDiagnostic('SDK', 'Initializing Google Mobile Ads.');
         await MobileAds.instance.initialize();
         _initialized = true;
+        recordDiagnostic('SDK', 'Google Mobile Ads initialized.');
       }
       if (_disposed) return;
       if (!canShowAds) {
@@ -61,8 +93,8 @@ class AdManager extends ChangeNotifier {
         _preloadRewarded();
       }
       notifyListeners();
-    } catch (_) {
-      // Ads are optional if initialization or consent cannot be resolved.
+    } catch (error) {
+      recordDiagnostic('SDK', 'Ad setup failed: $error');
     }
   }
 
@@ -72,6 +104,7 @@ class AdManager extends ChangeNotifier {
   void _preloadInterstitial() {
     if (_disposed || !canShowAds || _interstitial != null || _loadingInterstitial) return;
     _loadingInterstitial = true;
+    recordDiagnostic('Interstitial', 'Requesting your ad unit.');
     unawaited(InterstitialAd.load(
       adUnitId: _interstitialId,
       request: const AdRequest(),
@@ -82,11 +115,18 @@ class AdManager extends ChangeNotifier {
             ad.dispose();
           } else {
             _interstitial = ad;
+            recordDiagnostic('Interstitial', 'Loaded and ready.');
           }
         },
-        onAdFailedToLoad: (_) => _loadingInterstitial = false,
+        onAdFailedToLoad: (error) {
+          _loadingInterstitial = false;
+          recordDiagnostic('Interstitial', 'Code ${error.code}: ${error.message}');
+        },
       ),
-    ).catchError((Object _) { _loadingInterstitial = false; }));
+    ).catchError((Object error) {
+      _loadingInterstitial = false;
+      recordDiagnostic('Interstitial', 'Request failed: $error');
+    }));
   }
 
   void _preloadRewarded() {

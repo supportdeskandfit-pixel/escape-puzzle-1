@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_colors.dart';
 import '../../ads/ad_manager.dart';
+import '../../widgets/unified_banner_ad.dart';
 import '../../core/constants.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../core/audio_manager.dart';
@@ -24,6 +26,47 @@ class SettingsScreen extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
+  }
+
+  void _showAdDiagnostics(BuildContext context) {
+    final ads = context.read<AdManager>();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => ListenableBuilder(
+        listenable: ads,
+        builder: (context, _) => AlertDialog(
+          title: const Text('Ad Diagnostics'),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+          contentPadding: const EdgeInsets.fromLTRB(8, 16, 8, 0),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final entry in ads.diagnostics.entries)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    child: SelectableText('${entry.key}: ${entry.value}'),
+                  ),
+                if (ads.canShowAds)
+                  const LayoutBuilder(builder: _buildSampleBanner),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _buildSampleBanner(BuildContext context, BoxConstraints constraints) {
+    if (constraints.maxWidth < 320) return const SizedBox.shrink();
+    return const Center(child: UnifiedBannerAd(useGoogleSample: true));
   }
 
   @override
@@ -147,6 +190,14 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       Divider(color: AppColors.surfaceLight, height: 32),
+                      if (kDebugMode)
+                        _SettingsTile(
+                          icon: Icons.bug_report_outlined,
+                          label: 'Ad Diagnostics',
+                          trailing: Icon(Icons.chevron_right_rounded,
+                              color: AppColors.textSecondary),
+                          onTap: () => _showAdDiagnostics(context),
+                        ),
                       if (ads.privacyOptionsRequired)
                         _SettingsTile(
                           icon: Icons.shield_outlined,
