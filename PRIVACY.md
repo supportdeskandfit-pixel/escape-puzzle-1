@@ -22,4 +22,4 @@ The app may request fonts from Google Fonts and use Google Play to check for ava
 
 Game data stays in app storage until you clear it or uninstall the app, subject to Android backup settings. Google handles advertising and consent data under its own policies and retention practices. Network requests to the services described above use encrypted connections where supported. If you email us, we use the information you provide to answer and keep correspondence as needed to resolve the request or meet legal obligations.
 
-For questions about this policy or requests about your information, contact [Arrow Neon support](mailto:support.deskandfit@gmail.com).
+For questions about this policy or requests about your information, contact [Arrow Neon support](mailto:zaidshah536@gmail.com).
