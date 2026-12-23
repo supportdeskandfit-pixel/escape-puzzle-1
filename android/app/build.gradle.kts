@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val adsAppId = providers.environmentVariable("ADMOB_APP_ID").orElse("").get()
+require(adsAppId.isEmpty() || Regex("ca-app-" + "pub-[0-9]{16}~[0-9]{10}").matches(adsAppId)) {
+    "ADMOB_APP_ID must be an AdMob Android app ID"
+}
+
 android {
     namespace = "com.arrowx.escape"
     compileSdk = maxOf(36, flutter.compileSdkVersion)
@@ -21,6 +26,15 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+        manifestPlaceholders["admobAppId"] = adsAppId
+    }
+
+    // Without an app ID, omit the SDK startup provider so the app opens normally.
+    listOf("debug", "profile", "release").forEach { name ->
+        sourceSets.maybeCreate(name).manifest.srcFile(
+            if (adsAppId.isEmpty()) "src/admob-disabled/AndroidManifest.xml"
+            else "src/admob-enabled/AndroidManifest.xml"
+        )
     }
 
     buildTypes {

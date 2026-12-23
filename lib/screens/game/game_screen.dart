@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../ads/ad_manager.dart';
+import '../../widgets/unified_banner_ad.dart';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flame/game.dart' hide Matrix4;
@@ -157,7 +159,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _onLevelComplete() {
+  Future<void> _onLevelComplete() async {
     if (!mounted || _showingComplete) return;
     _levelTimer?.cancel();
     setState(() => _showingComplete = true);
@@ -181,6 +183,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
       completedAt: DateTime.now(),
     ));
 
+    await context.read<AdManager>().onLevelComplete(
+      isSpecialLevel: AppConstants.levelTypeFor(_level.levelNumber).isSpecial,
+    );
+    if (!mounted) return;
     Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) {
         _confettiController.play();
@@ -248,7 +254,16 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _handleRestart() {
+  Future<void> _handleRestart() async {
+    final arrows = _gameState?.arrows;
+    final total = _level.arrows.length;
+    if (arrows != null && total > 0) {
+      final remaining = arrows.where((arrow) => arrow.state != ArrowState.sliding).length;
+      if ((total - remaining) / total >= 0.8) {
+        await context.read<AdManager>().showInterstitial();
+      }
+    }
+
     if (mounted) {
       setState(() {
         _showingGameOver = false;
@@ -293,7 +308,21 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     Navigator.pushReplacementNamed(context, '/menu');
   }
 
-  void _handleDoubleCoins() {
+  bool _claimingReward = false;
+
+  Future<bool> _claimAdReward() async {
+    if (_claimingReward) return false;
+    _claimingReward = true;
+    try {
+      return await context.read<AdManager>().claimReward();
+    } finally {
+      _claimingReward = false;
+    }
+  }
+
+  Future<void> _handleDoubleCoins(BuildContext dialogContext) async {
+    if (!await _claimAdReward() || !mounted || !dialogContext.mounted ||
+        ModalRoute.of(dialogContext)?.isCurrent != true) return;
     context.read<ProgressRepository>().addCoins(AppConstants.baseScore +
         (_lives * AppConstants.bonusPerRemainingLife));
     if (_level.levelNumber == 500) {
@@ -307,7 +336,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => Stack(
+      builder: (dialogContext) => Stack(
         children: [
           _LevelCompleteDialog(
             level: _level,
@@ -315,7 +344,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             score: score,
             onNextLevel: _handleNextLevel,
             onMenu: _handleMenu,
-            onDoubleCoins: _handleDoubleCoins,
+            onDoubleCoins: () => _handleDoubleCoins(dialogContext),
           ),
           // Top Center Explosive Confetti (Subtle)
           Align(
@@ -413,13 +442,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => PopScope(
+      builder: (dialogContext) => PopScope(
         canPop: false,
         child: _GameOverDialog(
           level: _level,
           isTimeout: _isTimeoutState,
           continueTime: continueTime,
-          onContinue: () {
+          onContinue: () async {
+            if (!await _claimAdReward() || !mounted || !dialogContext.mounted ||
+                ModalRoute.of(dialogContext)?.isCurrent != true) return;
             Navigator.pop(context);
             setState(() {
               _showingGameOver = false;
@@ -712,6 +743,8 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   },
                 ),
               ),
+              if (context.watch<AdManager>().canShowAds)
+                const Center(child: UnifiedBannerAd()),
             ],
           ),
         ),
@@ -1748,7 +1781,9 @@ class _LevelCompleteDialog extends StatelessWidget {
             ],
 
             _DialogButton(
-              label: 'Double Coins',
+              label: context.watch<AdManager>().rewardedAdsEnabled
+                  ? 'Double Coins (Watch Ad)'
+                  : 'Double Coins',
               icon: LucideIcons.coins,
               gradient: AppColors.secondaryGradient,
               textColor: AppColors.textPrimary,
@@ -1822,6 +1857,11 @@ class _GameOverDialog extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     color: AppColors.textPrimary)),
             const SizedBox(height: 20),
+            if (context.watch<AdManager>().rewardedAdsEnabled) ...[
+              Text('Watch an ad to continue',
+                  style: GoogleFonts.nunito(color: AppColors.textSecondary)),
+              const SizedBox(height: 10),
+            ],
             _DialogButton(
               label: isTimeout
                   ? 'Continue (+$continueTime seconds)'

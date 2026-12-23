@@ -14,6 +14,8 @@ dependencies:
   flame: ^1.18.0
   flame_audio: ^2.10.0
 
+  google_mobile_ads: ^5.1.0
+
   # State Management
   provider: ^6.1.2
 
@@ -47,8 +49,8 @@ flutter:
     - assets/levels.bin
 
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: true
   ios: false
-  image_path: "assets/images/logo.png"
+  image_path: "assets/icon/app_icon.png"
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/images/logo.png"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
