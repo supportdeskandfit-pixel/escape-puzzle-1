@@ -847,7 +847,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
       canvas.drawPath(
         arrowheadPath,
         Paint()
-          ..color = AppColors.isDark ? mainColor : AppColors.onGold
+          ..color = AppColors.onGold
           ..style = PaintingStyle.fill,
       );
 
