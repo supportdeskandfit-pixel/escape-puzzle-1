@@ -32,7 +32,7 @@ class GameOverScreen extends StatelessWidget {
                 const Icon(
                   LucideIcons.heartOff,
                   size: 80,
-                  color: Color(0xFFE74C3C),
+                  color: Color(0xFFE11D48),
                 )
                     .animate()
                     .shake(duration: 600.ms)
@@ -73,7 +73,7 @@ class GameOverScreen extends StatelessWidget {
                               opacity: 0.22,
                               child: Icon(
                                 Icons.favorite,
-                                color: Color(0xFFFF2D55), // Solid pinkish red heart
+                                color: Color(0xFFFF4757), // Solid pinkish red heart
                                 size: 32,
                               ),
                             ),
@@ -109,7 +109,7 @@ class GameOverScreen extends StatelessWidget {
                                   color: Colors.white,
                                 ),
                               ),
-                              backgroundColor: const Color(0xFFC0392B),
+                              backgroundColor: const Color(0xFFDC2626),
                               behavior: SnackBarBehavior.floating,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),

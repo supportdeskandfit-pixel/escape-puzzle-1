@@ -161,7 +161,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                       children: [
                         const Icon(
                           LucideIcons.coins,
-                          color: Color(0xFFF1C40F), // Premium gold coin color
+                          color: Color(0xFFFFD544), // Premium gold coin color
                           size: 22,
                         ),
                         const SizedBox(width: 6),
@@ -244,8 +244,8 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                         ),
                       ),
                       backgroundColor: progress.isDemoMode
-                          ? const Color(0xFFE67E22)
-                          : Colors.grey[800],
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFF272733),
                       duration: const Duration(seconds: 3),
                     ),
                   );
@@ -274,7 +274,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 2),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE67E22),
+                          color: const Color(0xFFF59E0B),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -378,10 +378,10 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               bubbleColor = isDark ? const Color(0xFF1A1A22) : const Color(0xFFE4E4E7); // Obsidian vs light gray
               textColor = isDark ? const Color(0xFF71717A) : const Color(0xFF52525B).withValues(alpha: 0.5);
             } else if (type == LevelType.god) {
-              bubbleColor = const Color(0xFFB33939); // Red for God levels
+              bubbleColor = const Color(0xFFE11D48); // Red for God levels
               textColor = Colors.white;
             } else if (type == LevelType.boss) {
-              bubbleColor = const Color(0xFF8E44AD); // Purple for Boss levels
+              bubbleColor = const Color(0xFFD946EF); // Purple for Boss levels
               textColor = Colors.white;
             } else {
               bubbleColor = isCurrent 
@@ -445,7 +445,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                                 color: Colors.white,
                               ),
                             ),
-                            backgroundColor: const Color(0xFFC0392B),
+                            backgroundColor: const Color(0xFFDC2626),
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -514,9 +514,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
     final Color baseColor;
     if (levelType == LevelType.god) {
-      baseColor = const Color(0xFFB33939); // Red for God levels
+      baseColor = const Color(0xFFE11D48); // Red for God levels
     } else if (levelType == LevelType.boss) {
-      baseColor = const Color(0xFF8E44AD); // Purple for Boss levels
+      baseColor = const Color(0xFFD946EF); // Purple for Boss levels
     } else {
       switch (difficulty) {
         case Difficulty.tutorial:

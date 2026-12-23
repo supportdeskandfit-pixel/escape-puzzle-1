@@ -690,12 +690,12 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     }
 
     final Color shadowColor = isBlocked
-        ? const Color(0xFFFF3B30) // Shade of red for blocked shadow
-        : const Color(0xFF34C759); // Shade of green for clear shadow
+        ? const Color(0xFFFF4757) // Shade of red for blocked shadow
+        : const Color(0xFF10B981); // Shade of green for clear shadow
 
     final Color coreColor = isBlocked
-        ? const Color(0xFFE53935) // Shade of red for blocked core line
-        : const Color(0xFF2E7D32); // Shade of green for clear core line
+        ? const Color(0xFFEF4444) // Shade of red for blocked core line
+        : const Color(0xFF059669); // Shade of green for clear core line
 
     // --- Soft glowing shadow layer (wide, blurred) ---
     canvas.drawPath(
@@ -725,7 +725,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
 
   Color _color() {
     if (arrowModel.state == ArrowState.blocked || _isBlockedAnimating) {
-      return const Color(0xFFCC2200); // Vibrant red error color on block
+      return const Color(0xFFE11D48); // Vibrant red error color on block
     }
     if (arrowModel.colorGroup != null) {
       return AppColors.getGroupColor(arrowModel.colorGroup!);
@@ -772,7 +772,7 @@ class ArrowComponent extends PositionComponent with TapCallbacks, HasPaint {
     if (type == OrphanDotType.neutral)
       return; // Neutral empty dots can be left empty
 
-    const Color baseColor = Color(0xFFFFAA00); // Gold/orange redirect plate
+    const Color baseColor = Color(0xFFF59E0B); // Gold/orange redirect plate
 
     // Solid dot body (plate) - enlarged to be highly visible
     canvas.drawCircle(

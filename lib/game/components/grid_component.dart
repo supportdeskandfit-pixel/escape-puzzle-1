@@ -157,7 +157,7 @@ class GridComponent extends PositionComponent {
       Canvas canvas, Offset center, OrphanDotType type, double cs) {
     if (type == OrphanDotType.neutral) return; // Neutral empty dots can be left empty
 
-    const Color baseColor = Color(0xFFFFAA00); // Gold/orange redirect plate
+    const Color baseColor = Color(0xFFF59E0B); // Gold/orange redirect plate
 
     // Solid dot body (plate) - enlarged to be highly visible
     canvas.drawCircle(

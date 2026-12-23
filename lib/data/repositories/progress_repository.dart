@@ -27,7 +27,7 @@ class ProgressRepository extends ChangeNotifier {
   bool _soundEnabled = true;
   bool _musicEnabled = true;
   bool _vibrationEnabled = true;
-  ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.dark;
 
   // 40x40 warning state
   bool _hasSeen40x40Warning = false;
@@ -95,7 +95,7 @@ class ProgressRepository extends ChangeNotifier {
       _hasSeen40x40Warning = _prefs!.getBool('hasSeen40x40Warning') ?? false;
       _hasSeenZoomHint = _prefs!.getBool('hasSeenZoomHint') ?? false;
 
-      final themeStr = _prefs!.getString('themeMode') ?? 'system';
+      final themeStr = _prefs!.getString('themeMode') ?? 'dark';
       _themeMode = ThemeMode.values.firstWhere(
         (e) => e.name == themeStr,
         orElse: () => ThemeMode.system,

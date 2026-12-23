@@ -359,15 +359,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               gravity: 0.18,
               shouldLoop: false,
               colors: const [
-                Colors.red,
-                Colors.blue,
-                Colors.green,
-                Colors.yellow,
-                Colors.pink,
-                Colors.purple,
-                Colors.orange,
-                Colors.teal,
-                Colors.cyan,
+                Color(0xFF8B79ED),
+                Color(0xFFA89BF2),
+                Color(0xFF6C5CE7),
+                Color(0xFFFFD544),
+                Color(0xFFF59E0B),
+                Color(0xFF22D3EE),
+                Color(0xFFFF4757),
+                Color(0xFF10B981),
+                Color(0xFFF472B6),
               ],
             ),
           ),
@@ -384,15 +384,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               gravity: 0.15,
               shouldLoop: false,
               colors: const [
-                Colors.red,
-                Colors.blue,
-                Colors.green,
-                Colors.yellow,
-                Colors.pink,
-                Colors.purple,
-                Colors.orange,
-                Colors.teal,
-                Colors.cyan,
+                Color(0xFF8B79ED),
+                Color(0xFFA89BF2),
+                Color(0xFF6C5CE7),
+                Color(0xFFFFD544),
+                Color(0xFFF59E0B),
+                Color(0xFF22D3EE),
+                Color(0xFFFF4757),
+                Color(0xFF10B981),
+                Color(0xFFF472B6),
               ],
             ),
           ),
@@ -409,15 +409,15 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               gravity: 0.15,
               shouldLoop: false,
               colors: const [
-                Colors.red,
-                Colors.blue,
-                Colors.green,
-                Colors.yellow,
-                Colors.pink,
-                Colors.purple,
-                Colors.orange,
-                Colors.teal,
-                Colors.cyan,
+                Color(0xFF8B79ED),
+                Color(0xFFA89BF2),
+                Color(0xFF6C5CE7),
+                Color(0xFFFFD544),
+                Color(0xFFF59E0B),
+                Color(0xFF22D3EE),
+                Color(0xFFFF4757),
+                Color(0xFF10B981),
+                Color(0xFFF472B6),
               ],
             ),
           ),
@@ -483,7 +483,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                         color: Colors.white,
                       ),
                     ),
-                    backgroundColor: const Color(0xFFC0392B),
+                    backgroundColor: const Color(0xFFDC2626),
                     behavior: SnackBarBehavior.floating,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -819,7 +819,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Arrows slide in the direction they point. Tap an arrow to make it escape the grid! Arrows cannot pass through other arrows, so plan their escape order carefully.',
         icon: LucideIcons.playCircle,
-        iconColor: const Color(0xFF4CAF50),
+        iconColor: const Color(0xFF8B79ED),
         animationWidget: _buildNormalArrowAnimation(),
         stepText: '1/3',
       );
@@ -829,7 +829,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Arrows with matching colors are paired together! Tap on either arrow in the pair, and both will slide out together simultaneously. Make sure both exit paths are clear!',
         icon: LucideIcons.coins,
-        iconColor: const Color(0xFFFF2D55),
+        iconColor: const Color(0xFFFF4757),
         animationWidget: _buildColorLockAnimation(),
         stepText: '2/3',
       );
@@ -839,7 +839,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
         description:
             'Gold deflector dots change the direction of exiting arrows! Trace the exit path through the deflector dots to make sure the arrow escapes successfully.',
         icon: LucideIcons.rotateCw,
-        iconColor: const Color(0xFFFFAA00),
+        iconColor: const Color(0xFFFFD544),
         animationWidget: _buildDeflectorAnimation(),
         stepText: '3/3',
       );
@@ -1254,7 +1254,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.link_rounded,
-                        color: Color(0xFF888888), size: 18),
+                        color: Color(0xFF71717A), size: 18),
                   ],
                 ),
 
@@ -1344,11 +1344,11 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFAA00),
+              color: const Color(0xFFFFD544),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFFAA00).withValues(alpha: 0.3),
+                  color: const Color(0xFFFFD544).withValues(alpha: 0.3),
                   blurRadius: 8,
                 ),
               ],
@@ -1431,7 +1431,7 @@ class _TimerDisplay extends StatelessWidget {
     final progress = (timeRemaining / totalTime).clamp(0.0, 1.0);
 
     final color = isLowTime
-        ? const Color(0xFFCC2200) // Vibrant red/orange warning
+        ? const Color(0xFFFF4757) // Vibrant red/orange warning
         : (levelType == LevelType.god
             ? AppColors.accent
             : AppColors.accentOrange);
@@ -1443,7 +1443,7 @@ class _TimerDisplay extends StatelessWidget {
         color: AppColors.surface.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isLowTime ? const Color(0xFFCC2200) : AppColors.surfaceLight,
+          color: isLowTime ? const Color(0xFFFF4757) : AppColors.surfaceLight,
           width: 1.5,
         ),
         boxShadow: [
@@ -1726,7 +1726,7 @@ class _LevelCompleteDialog extends StatelessWidget {
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
                           color: i < stars
-                              ? const Color(0xFFE2B93C)
+                              ? const Color(0xFFFFD544)
                               : AppColors.surfaceLight,
                           size: 38,
                         ),
@@ -1753,7 +1753,7 @@ class _LevelCompleteDialog extends StatelessWidget {
                 children: [
                   const Icon(
                     LucideIcons.coins,
-                    color: Color(0xFFE2B93C),
+                    color: Color(0xFFFFD544),
                     size: 22,
                   ),
                   const SizedBox(width: 8),
@@ -2587,8 +2587,8 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _flame;
-  static const _bossRed = Color(0xFFCC2200);
-  static const _bossGlow = Color(0xFFFF4422);
+  static const _bossRed = Color(0xFFFF4757);
+  static const _bossGlow = Color(0xFFF43F5E);
 
   @override
   void initState() {
@@ -2611,7 +2611,7 @@ class _BossLoadingScreenState extends State<_BossLoadingScreen>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1A0500), Color(0xFF2D0A00), Color(0xFF0D0D0D)],
+            colors: [Color(0xFF1F0810), Color(0xFF330D1B), Color(0xFF09090D)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -2713,9 +2713,9 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _glow;
-  static const _godPurple = Color(0xFF7B2FBE);
-  static const _godGlow = Color(0xFFD78EFF);
-  static const _godGold = Color(0xFFFFD700);
+  static const _godPurple = Color(0xFF6C5CE7);
+  static const _godGlow = Color(0xFFC4B5FD);
+  static const _godGold = Color(0xFFFFD544);
 
   @override
   void initState() {
@@ -2738,7 +2738,7 @@ class _GodLoadingScreenState extends State<_GodLoadingScreen>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF0D0020), Color(0xFF1A0040), Color(0xFF050510)],
+            colors: [Color(0xFF120B2E), Color(0xFF1E1348), Color(0xFF07070C)],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
