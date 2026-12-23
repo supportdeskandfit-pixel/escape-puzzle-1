@@ -2,6 +2,8 @@ name: Android debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: ['build/debug-953ed9c9']
 
 permissions:
   contents: read
