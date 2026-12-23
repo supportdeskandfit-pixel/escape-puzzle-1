@@ -120,6 +120,7 @@ jobs:
           print('Publisher ID matches outside debug configuration: 0')
           PYTHON
       - run: flutter pub get
+      - run: dart run flutter_launcher_icons
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - run: flutter test test/binary_codec_test.dart
       - run: flutter test test/neon_palette_test.dart
