@@ -19,12 +19,12 @@ class AdManager extends ChangeNotifier {
   RewardedAd? _rewarded;
 
   bool get canShowAds => _initialized && _canRequest;
+  bool get rewardedAdsEnabled => canShowAds && _rewardedId.isNotEmpty;
   bool get privacyOptionsRequired => _privacyOptionsRequired;
 
   void initialize() {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android ||
-        !_configured || bannerId.isEmpty || _interstitialId.isEmpty ||
-        _rewardedId.isEmpty) {
+        !_configured || bannerId.isEmpty || _interstitialId.isEmpty) {
       return;
     }
     ConsentInformation.instance.requestConsentInfoUpdate(
@@ -90,7 +90,7 @@ class AdManager extends ChangeNotifier {
   }
 
   void _preloadRewarded() {
-    if (_disposed || !canShowAds || _rewarded != null || _loadingRewarded) return;
+    if (_disposed || !rewardedAdsEnabled || _rewarded != null || _loadingRewarded) return;
     _loadingRewarded = true;
     unawaited(RewardedAd.load(
       adUnitId: _rewardedId,
@@ -149,7 +149,7 @@ class AdManager extends ChangeNotifier {
   /// Returns false when the player closes a working ad before earning its reward.
   /// When an ad cannot be shown, the game grants the existing free fallback.
   Future<bool> claimReward() async {
-    if (!canShowAds) return true;
+    if (!rewardedAdsEnabled) return true;
     if (_showingFullScreenAd) return false;
     final ad = _rewarded;
     if (ad == null) {

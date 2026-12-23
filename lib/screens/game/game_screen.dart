@@ -1781,7 +1781,7 @@ class _LevelCompleteDialog extends StatelessWidget {
             ],
 
             _DialogButton(
-              label: context.watch<AdManager>().canShowAds
+              label: context.watch<AdManager>().rewardedAdsEnabled
                   ? 'Double Coins (Watch Ad)'
                   : 'Double Coins',
               icon: LucideIcons.coins,
@@ -1857,7 +1857,7 @@ class _GameOverDialog extends StatelessWidget {
                     fontWeight: FontWeight.w900,
                     color: AppColors.textPrimary)),
             const SizedBox(height: 20),
-            if (context.watch<AdManager>().canShowAds) ...[
+            if (context.watch<AdManager>().rewardedAdsEnabled) ...[
               Text('Watch an ad to continue',
                   style: GoogleFonts.nunito(color: AppColors.textSecondary)),
               const SizedBox(height: 10),
